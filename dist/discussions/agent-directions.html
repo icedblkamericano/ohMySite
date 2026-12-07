@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f9f5">
   <meta name="description" content="从 Copilot 到 Agent OS，沿七个架构平面讨论长期记忆、可靠执行，以及 Codex 与 Claude Code 怎样交接同一个任务。">
-  <meta property="og:title" content="Agent&#x27;s Future：Agent的发展方向 · ohMySite">
+  <meta property="og:title" content="Agent 的发展方向 · ohMySite">
   <meta property="og:description" content="从 Copilot 到 Agent OS，沿七个架构平面讨论长期记忆、可靠执行，以及 Codex 与 Claude Code 怎样交接同一个任务。">
   <meta property="og:url" content="https://ohmysite.icedblkamericano.chatgpt.site/discussions/agent-directions.html">
-  <title>Agent&#x27;s Future：Agent的发展方向 · ohMySite</title>
+  <title>Agent 的发展方向 · ohMySite</title>
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="../assets/ohmysite.css">
   <script defer src="../blog.js"></script>
@@ -22,15 +22,14 @@
 </div></div>
 <main id="main"><div class="wrap article-shell"><header class="article-heading">
       <a class="breadcrumb" href="/topics.html#systems">专题 / Agent 系统</a>
-      <div class="row-meta"><span class="category">研究文章</span><time datetime="2026-12-07">2026.12.07</time></div><h1>Agent&#x27;s Future：Agent的发展方向</h1><p>从 Copilot 到 Agent OS，沿七个架构平面讨论长期记忆、可靠执行，以及 Codex 与 Claude Code 怎样交接同一个任务。</p></header>
-      <div class="reader"><aside class="toc"><nav aria-label="文章目录"><h2>本文目录</h2><ol><li><a href="#导读从-agent-工具走向-agent-计算体系">导读：从 Agent 工具走向 Agent 计算体系</a></li><li><a href="#第一部分agent-未来发展的六个方向">第一部分：Agent 未来发展的六个方向</a></li><li><a href="#第二部分agent-os一个新的系统抽象">第二部分：Agent OS——一个新的系统抽象</a></li><li><a href="#第三部分产业趋势与反方论据">第三部分：产业趋势与反方论据</a></li><li><a href="#第四部分agent-os-工程架构选择分层混合型">第四部分：Agent OS 工程架构——选择分层混合型</a></li><li><a href="#第五部分memorydurable-execution-与安全">第五部分：Memory、Durable Execution 与安全</a></li><li><a href="#第六部分技术选型与落地路线">第六部分：技术选型与落地路线</a></li><li><a href="#第七部分主流-agent-runtime-的实现路线">第七部分：主流 Agent Runtime 的实现路线</a></li><li><a href="#第八部分跨-runtime-session-handoffcodex-到-claude-code">第八部分：跨 Runtime Session Handoff——Codex 到 Claude Code</a></li><li><a href="#第九部分最终技术判断与后续研究">第九部分：最终技术判断与后续研究</a></li><li><a href="#延伸阅读与源码入口">延伸阅读与源码入口</a></li><li><a href="#notes">同场讨论的三篇短文</a></li></ol></nav></aside>
+      <div class="row-meta"><span class="category">研究文章</span><time datetime="2026-12-07">2026.12.07</time></div><h1>Agent 的发展方向</h1><p>从 Copilot 到 Agent OS，沿七个架构平面讨论长期记忆、可靠执行，以及 Codex 与 Claude Code 怎样交接同一个任务。</p></header>
+      <div class="reader"><aside class="toc"><nav aria-label="文章目录"><h2>本文目录</h2><ol><li><a href="#导读从-agent-工具走向-agent-计算体系">导读：从 Agent 工具走向 Agent 计算体系</a></li><li><a href="#第一部分agent-未来发展的六个方向">第一部分：Agent 未来发展的六个方向</a></li><li><a href="#第二部分agent-os一个新的系统抽象">第二部分：Agent OS——一个新的系统抽象</a></li><li><a href="#第三部分产业趋势与反方论据">第三部分：产业趋势与反方论据</a></li><li><a href="#第四部分agent-os-工程架构选择分层混合型">第四部分：Agent OS 工程架构——选择分层混合型</a></li><li><a href="#第五部分memorydurable-execution-与安全">第五部分：Memory、Durable Execution 与安全</a></li><li><a href="#第六部分技术选型与落地路线">第六部分：技术选型与落地路线</a></li><li><a href="#第七部分主流-agent-runtime-的实现路线">第七部分：主流 Agent Runtime 的实现路线</a></li><li><a href="#第八部分跨-runtime-session-handoffcodex-到-claude-code">第八部分：跨 Runtime Session Handoff——Codex 到 Claude Code</a></li><li><a href="#第九部分最终技术判断与后续研究">第九部分：最终技术判断与后续研究</a></li><li><a href="#延伸阅读与源码入口">延伸阅读与源码入口</a></li><li><a href="#notes">延伸阅读：三篇工程短文</a></li></ol></nav></aside>
       <article class="prose"><blockquote>
-<p>本文完整重建本 Session 中围绕 Agent 未来形态、Agent OS、分层自治架构、Agent Runtime 和跨 Runtime Session Handoff 的连续讨论。尽可能保留原讨论的论点、技术论证、架构模型、反方意见和具体例子。</p>
-<p>文中的七平面架构、演进阶段和通用 Session 方案属于研究模型与设计建议，不是行业统一标准。产品内部未公开的实现不会被写成已证实事实。</p>
+<p>当 Agent 从帮人操作软件，走到独立完成一项研发任务，系统要怎样分派工作、保留进度，并让另一个工具接手？本文从 Copilot 和 Agent OS 谈起，最后用 Codex 交给 Claude Code 的场景检验这套设计。</p>
 </blockquote>
 <h2 id="导读从-agent-工具走向-agent-计算体系">导读：从 Agent 工具走向 Agent 计算体系</h2>
-<p>讨论从一个根本问题开始：未来 3～5 年 Agent 会演变成什么？它会成为一种新的软件形态、一种新的操作系统，还是一种新的计算范式？</p>
-<p>本次讨论逐步形成一个判断：<strong>Agent OS 值得作为长期技术方向研究，但它未必是替代 Linux、Windows 或 Android 的新内核，更可能是一套以 Agent 为核心、统一管理智能体、任务、工具、数据、执行环境和计算资源的系统软件。</strong></p>
+<p>未来 3～5 年，Agent 会成为一种新的软件形态、一种新的操作系统，还是一种新的计算范式？</p>
+<p><strong>Agent OS 值得作为长期技术方向研究，但它未必是替代 Linux、Windows 或 Android 的新内核，更可能是一套以 Agent 为核心、统一管理智能体、任务、工具、数据、执行环境和计算资源的系统软件。</strong></p>
 <p>进一步的工程判断是：采用中央治理与局部自治相结合的混合架构；以 Task 为顶层管理对象，以 Session/Event Log 为持久化事实基础，以 Runtime 为执行引擎；并将跨 Runtime Session Handoff（例如 Codex 完成上一轮、Claude Code 接手下一轮）作为检验通用 Agent OS 能力的典型场景。</p>
 <hr />
 <span id="turn-1"></span><h2 id="第一部分agent-未来发展的六个方向">第一部分：Agent 未来发展的六个方向</h2>
@@ -1129,7 +1128,8 @@
 <li>多 Agent 协作何时真正优于单 Agent？</li>
 <li>哪些 Agent 工作值得用户长期委托，哪些必须保留人工决策？</li>
 </ol>
-<h3 id="51-本次讨论的最终结论">51. 本次讨论的最终结论</h3>
+<h3 id="51-最终技术判断">51. 最终技术判断</h3>
+<p><span id="51-本次讨论的最终结论"></span></p>
 <ul>
 <li>Agent OS 大概率会先以现有操作系统之上的 Control Plane 和 Runtime 基础设施出现，而不是一个全新的内核。</li>
 <li>Agent Runtime 是 Agent OS 的技术起点，但不是终点。</li>
@@ -1156,10 +1156,8 @@
 <li><a href="https://docs.temporal.io/">Temporal Documentation</a></li>
 <li><a href="https://spiffe.io/docs/latest/spiffe-about/overview/">SPIFFE Overview</a></li>
 </ul>
-<blockquote>
-<p>说明：本文中的七平面架构、三阶段演进、Runtime 五阶段和 Canonical Session Store 均为本次讨论形成的研究模型或设计建议，不是行业已统一的标准。各厂商的公开能力与内部实现应以其最新官方文档和公开源码为准。</p>
-</blockquote>
-<h2 id="notes">同场讨论的三篇短文</h2><ul><li><a href="/posts/agent-future.html">Agent 会成为软件的任务入口吗？</a></li><li><a href="/posts/agent-os-design.html">一个研发任务怎样交给分层自治的 Agent OS</a></li><li><a href="/posts/agent-runtime-handoff.html">从 Codex 交接给 Claude Code，需要保留什么？</a></li></ul></article></div></div></main>
+<p>七平面架构、演进阶段和通用 Session 方案是本文的设计提案，不是行业标准。</p>
+<h2 id="notes">延伸阅读：三篇工程短文</h2><ul><li><a href="/posts/agent-future.html">Agent 会成为软件的任务入口吗？</a></li><li><a href="/posts/agent-os-design.html">一个研发任务怎样交给分层自治的 Agent OS</a></li><li><a href="/posts/agent-runtime-handoff.html">从 Codex 交接给 Claude Code，需要保留什么？</a></li></ul></article></div></div></main>
 <footer class="footer"><div class="wrap"><a href="../index.html" class="footer-logo">ohMySite<span>.</span></a><span>icedblkamericano · Agent 工程笔记</span><a href="../about.html">关于本站</a></div></footer>
 </body>
 </html>

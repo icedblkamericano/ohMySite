@@ -56,7 +56,7 @@ const directory = siteInventory.filter((item) => item.slug !== "multica-architec
 })));
 directory.push({
   key: "agent-directions", group: "research", type: "研究文章",
-  title: "Agent's Future：Agent的发展方向", url: "/discussions/agent-directions.html", date: "2026-12-07",
+  title: "Agent 的发展方向", url: "/discussions/agent-directions.html", date: "2026-12-07",
   summary: "从七平面架构、持久化执行与跨 Runtime 交接理解 Agent OS。",
   keywords: "Personal Agent 多智能体 Agent OS Runtime Codex Claude Code"
 });

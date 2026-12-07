@@ -1,14 +1,12 @@
-# Agent's Future：Agent的发展方向
+# Agent 的发展方向
 
-> 本文完整重建本 Session 中围绕 Agent 未来形态、Agent OS、分层自治架构、Agent Runtime 和跨 Runtime Session Handoff 的连续讨论。尽可能保留原讨论的论点、技术论证、架构模型、反方意见和具体例子。
->
-> 文中的七平面架构、演进阶段和通用 Session 方案属于研究模型与设计建议，不是行业统一标准。产品内部未公开的实现不会被写成已证实事实。
+> 当 Agent 从帮人操作软件，走到独立完成一项研发任务，系统要怎样分派工作、保留进度，并让另一个工具接手？本文从 Copilot 和 Agent OS 谈起，最后用 Codex 交给 Claude Code 的场景检验这套设计。
 
 ## 导读：从 Agent 工具走向 Agent 计算体系
 
-讨论从一个根本问题开始：未来 3～5 年 Agent 会演变成什么？它会成为一种新的软件形态、一种新的操作系统，还是一种新的计算范式？
+未来 3～5 年，Agent 会成为一种新的软件形态、一种新的操作系统，还是一种新的计算范式？
 
-本次讨论逐步形成一个判断：**Agent OS 值得作为长期技术方向研究，但它未必是替代 Linux、Windows 或 Android 的新内核，更可能是一套以 Agent 为核心、统一管理智能体、任务、工具、数据、执行环境和计算资源的系统软件。**
+**Agent OS 值得作为长期技术方向研究，但它未必是替代 Linux、Windows 或 Android 的新内核，更可能是一套以 Agent 为核心、统一管理智能体、任务、工具、数据、执行环境和计算资源的系统软件。**
 
 进一步的工程判断是：采用中央治理与局部自治相结合的混合架构；以 Task 为顶层管理对象，以 Session/Event Log 为持久化事实基础，以 Runtime 为执行引擎；并将跨 Runtime Session Handoff（例如 Codex 完成上一轮、Claude Code 接手下一轮）作为检验通用 Agent OS 能力的典型场景。
 
@@ -931,7 +929,9 @@ Session S1
 7. 多 Agent 协作何时真正优于单 Agent？
 8. 哪些 Agent 工作值得用户长期委托，哪些必须保留人工决策？
 
-## 51. 本次讨论的最终结论
+## 51. 最终技术判断
+
+<span id="51-本次讨论的最终结论"></span>
 
 - Agent OS 大概率会先以现有操作系统之上的 Control Plane 和 Runtime 基础设施出现，而不是一个全新的内核。
 - Agent Runtime 是 Agent OS 的技术起点，但不是终点。
@@ -959,4 +959,4 @@ Session S1
 - [Temporal Documentation](https://docs.temporal.io/)
 - [SPIFFE Overview](https://spiffe.io/docs/latest/spiffe-about/overview/)
 
-> 说明：本文中的七平面架构、三阶段演进、Runtime 五阶段和 Canonical Session Store 均为本次讨论形成的研究模型或设计建议，不是行业已统一的标准。各厂商的公开能力与内部实现应以其最新官方文档和公开源码为准。
+七平面架构、演进阶段和通用 Session 方案是本文的设计提案，不是行业标准。

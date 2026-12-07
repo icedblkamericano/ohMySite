@@ -96,6 +96,20 @@ def esc(text):
     return html.escape(text, quote=True)
 
 
+def article_toc(prose, levels=(2,)):
+    """Use the rendered Markdown headings and their Pandoc-generated IDs."""
+    entries = []
+    for level, attrs, label in re.findall(r'<h([2-3])\b([^>]*)>(.*?)</h\1>', prose, re.S):
+        if int(level) not in levels:
+            continue
+        # Pandoc may wrap the opening tag before a long id attribute.
+        anchor = re.search(r'\s+id="([^"]+)"', attrs)
+        if anchor:
+            label = " ".join(html.unescape(re.sub(r"<[^>]+>", "", label)).split())
+            entries.append(f'<li><a href="#{esc(html.unescape(anchor[1]))}">{esc(label)}</a></li>')
+    return "".join(entries)
+
+
 def special_link(slug, label=None):
     item = SITE[slug]
     return f'<a href="{esc(SITE_ROUTES[slug])}">{esc(label or item["title"])}</a>'
@@ -194,7 +208,7 @@ def briefings():
             ["pandoc", "-f", "gfm", "-t", "html5", str(ROOT / f"content/briefings/{day}.md")],
             check=True, text=True, capture_output=True,
         ).stdout
-        toc = "".join(f'<li><a href="#{key}">{label}</a></li>' for key, label in re.findall(r'<h2 id="([^"]+)">([^<]+)</h2>', prose))
+        toc = article_toc(prose)
         body = f'''
 <div class="wrap article-shell">
   <div class="article-heading">
@@ -213,15 +227,14 @@ def briefings():
 
 DISCUSSION_PATH = "discussions/agent-directions.html"
 DISCUSSION = {
-    "title": "Agent's Future：Agent的发展方向",
+    "title": "Agent 的发展方向",
     "summary": "从 Copilot 到 Agent OS，沿七个架构平面讨论长期记忆、可靠执行，以及 Codex 与 Claude Code 怎样交接同一个任务。",
     "date": "2026-12-07", "group": "systems", "label": "研究文章",
 }
 
 
 def reader_page(path, title, summary, active, back, back_label, meta, prose):
-    headings = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', prose, flags=re.S)
-    toc = "".join(f'<li><a href="#{anchor}">{re.sub(r"<[^>]+>", "", label)}</a></li>' for anchor, label in headings)
+    toc = article_toc(prose)
     body = f'''<div class="wrap article-shell"><header class="article-heading">
       <a class="breadcrumb" href="{back}">{esc(back_label)}</a>
       <div class="row-meta">{meta}</div><h1>{esc(title)}</h1><p>{esc(summary)}</p></header>
@@ -239,7 +252,7 @@ def discussion_page():
     for number, part in enumerate("一二四七八九", 1):
         prose = prose.replace(f'<h2 id="第{part}部分', f'<span id="turn-{number}"></span><h2 id="第{part}部分', 1)
     notes = "".join(f'<li><a href="/posts/{slug}.html">{esc(post["title"])}</a></li>' for slug, post in POSTS.items() if post["series"] == "Agent 发展方向")
-    prose += f'<h2 id="notes">同场讨论的三篇短文</h2><ul>{notes}</ul>'
+    prose += f'<h2 id="notes">延伸阅读：三篇工程短文</h2><ul>{notes}</ul>'
     reader_page(DISCUSSION_PATH, DISCUSSION["title"], DISCUSSION["summary"], "topics",
                 "/topics.html#systems", "专题 / Agent 系统", article_meta(DISCUSSION), prose)
 
@@ -336,29 +349,28 @@ def post_page(slug, post):
     ).stdout
     body = body.replace("<!-- RUN_DEMO -->", demo())
     if slug == "multica":
-        body = '<p class="inline-demo"><strong>深度版：</strong> <a href="/anatomy/multica.html">Multica 4+1 架构、核心代码链路与运维</a></p>' + body
+        body = '<p class="inline-demo"><strong>深度版：</strong> <a href="/anatomy/multica.html">Multica：4+1 架构、调度与运维</a></p>' + body
 
-    headings = re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', body, flags=re.S)
-    toc = "".join(
-        f'<li><a href="#{anchor}">{re.sub(r"<[^>]+>", "", label)}</a></li>'
-        for anchor, label in headings
-    )
+    toc = article_toc(body)
     cover = (
         '<figure class="article-cover"><img src="../assets/multica-cover.webp" alt="连接到同一张白色卡片的电路板" width="1200" height="800"></figure>'
         if slug == "multica" else ""
     )
-    related = {
-        'agent-runtime-handoff': ('./agent-future.html', 'Agent 会成为软件的任务入口吗？'),
-        'agent-os-design': ('./agent-runtime-handoff.html', '从 Codex 交接给 Claude Code，需要保留什么？'),
-        'agent-future': ('./agent-os-design.html', '一个研发任务怎样交给分层自治的 Agent OS'),
-        "multica": ('../projects.html#ohmyworkpanel', '把协作流程做成产品 · ohMyWorkPanel'),
-        "harness": ('./multica.html', '从一轮工具执行到团队调度 · Multica'),
-        "fable": ('./model-frontier.html', '从单次模型发布到能力趋势'),
-        "model-frontier": ('./fable.html', '回到一次模型发布 · Claude Fable 5.2'),
+    related_posts = {
+        "agent-runtime-handoff": "agent-future",
+        "agent-os-design": "agent-runtime-handoff",
+        "agent-future": "agent-os-design",
+        "harness": "multica",
+        "fable": "model-frontier",
+        "model-frontier": "fable",
     }
     in_discussion = post["series"] == "Agent 发展方向"
-    breadcrumb = f'<a class="breadcrumb" href="/{DISCUSSION_PATH}">专题 / Agent 发展方向</a>' if in_discussion else '<a class="breadcrumb" href="../index.html#posts">文章</a>'
-    next_url, next_title = related[slug]
+    breadcrumb = f'<a class="breadcrumb" href="/{DISCUSSION_PATH}">{esc(DISCUSSION["title"])}</a>' if in_discussion else '<a class="breadcrumb" href="../index.html#posts">文章</a>'
+    if slug in related_posts:
+        target = related_posts[slug]
+        next_url, next_title = f"./{target}.html", POSTS[target]["title"]
+    else:
+        next_url, next_title = "../projects.html#ohmyworkpanel", "ohMyWorkPanel"
     highlight = ""
     cta = special_link(post["site"], post["cta"])
     if slug == "harness":
@@ -405,11 +417,7 @@ def anatomy():
             ["pandoc", "-f", "gfm", "-t", "html5", str(path)],
             check=True, text=True, capture_output=True,
         ).stdout
-        toc = "".join(
-            f'<li><a href="#{anchor}">{re.sub(r"<[^>]+>", "", label)}</a></li>'
-            for level, anchor, label in re.findall(r'<h([23]) id="([^"]+)">(.*?)</h[23]>', prose, flags=re.S)
-            if level == "2" or key == "multica"
-        )
+        toc = article_toc(prose, levels=(2, 3) if key == "multica" else (2,))
         body = f'''
 <div class="wrap article-shell">
   <div class="article-heading">

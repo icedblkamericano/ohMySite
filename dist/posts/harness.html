@@ -88,6 +88,12 @@ Hook。权限规则参与是否允许操作的判定，沙箱约束进程能访�
 <code>CLAUDE.md</code> 提供，恢复会话和回退文件则由不同机制处理。<a
 href="https://code.claude.com/docs/en/how-claude-code-works">工作方式</a>
 · <a href="https://code.claude.com/docs/en/hooks">Hooks</a></p>
+<p>例如，在项目的 <code>.claude/settings.json</code> 里为
+<code>hooks.PreToolUse</code> 配置 <code>matcher: "Bash"</code> 和一个
+<code>type: "command"</code> 的检查脚本。Claude Code 会把含
+<code>tool_name</code> 和 <code>tool_input.command</code> 的 JSON
+从标准输入交给脚本。比如团队要求 CSV 回归用统一入口时，脚本可用退出码 2
+拦下不符合规则的命令，并在标准错误里告诉 Agent 该用哪个入口。</p>
 <h3 id="codex-让多端围绕-threadturn-和-item-协作">Codex 让多端围绕
 Thread、Turn 和 Item 协作</h3>
 <p>用 App Server 接入时，客户端向已有 Thread 发起一个
@@ -98,6 +104,15 @@ href="https://github.com/openai/codex/blob/main/codex-rs/app-server/README.md">A
 Server</a> · <a
 href="https://github.com/openai/codex/blob/main/codex-rs/core/src/session/turn.rs">Turn
 执行入口</a></p>
+<p>例如接入桌面工作台时，客户端发送 JSON-RPC 请求
+<code>turn/start</code>，在 <code>params.threadId</code>
+指定已有会话，在 <code>params.input</code> 放入这次 CSV
+修复要求。服务端用
+<code>item/started</code>、<code>item/completed</code>
+通知单项进度，其中 <code>params</code> 携带
+<code>threadId</code>、<code>turnId</code> 和
+<code>item</code>。界面可以单独更新测试命令那一行，直到收到
+<code>turn/completed</code> 再更新整轮状态。</p>
 <h3 id="deepseek-harness-用事件投影还原模型视图">DeepSeek Harness
 用事件投影还原模型视图</h3>
 <p>公开实现把 Agent 驱动、工具和 Session 能力放在不同子系统中。驱动执行
@@ -106,17 +121,27 @@ Step，根据作用域解析工具，再把模型输出和工具结果追加到�
 href="https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/agent-loop/src/agent.ts">Agent
 Loop</a> · <a
 href="https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/core.md">核心子系统</a></p>
+<p>例如给同一套 CSV 回归任务在 Web 和无界面环境配置模型时，先看 profile
+的 <code>package.json</code> 中
+<code>dsh.profile.bundles</code>：运行时按列表顺序叠加各 bundle 的
+<code>cordis.patch.yml</code>，然后应用 profile 和机器级配置。只给某个
+profile 调整 provider，就改该 profile 的补丁；需要给本机所有 profile
+提供同一 provider 时，才放进 <code>$DSH_HOME/cordis.patch.yml</code>。<a
+href="https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.md">配置叠加顺序</a>
+· <a
+href="https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/providers.md">Provider
+配置</a></p>
 <h2 id="从单-agent-走到团队调度">从单 Agent 走到团队调度</h2>
 <p>Harness
 已经会跑一次代码修复。团队平台还要决定谁接单、在哪台机器执行、怎么等目录、失败后如何重领，以及结果交给谁。把这层问题放在
 Issue 和 Run 上，才能解释为什么同一张工单会有多轮 Agent
-执行，而业务验收继续由工单推进。可以接着读<a href="./multica.html">拆解
-Multica</a>。</p>
+执行，而业务验收继续由工单推进。可以接着读<a
+href="./multica.html">一张工单如何驱动多个 Agent</a>。</p>
 <p>本文整理自 2026 年 11 月的技术专题。Claude Code
 按公开文档与契约解读，Codex 和 DeepSeek Harness
 仓库链接指向原专题所用的分支，后续可能移动。</p>
 
-      <div class="post-end"><p><a href="../specials/harness.html">打开完整专题</a></p><p class="read-next"><span>相关阅读</span><a href="./multica.html">从一轮工具执行到团队调度 · Multica</a></p></div>
+      <div class="post-end"><p><a href="../specials/harness.html">打开完整专题</a></p><p class="read-next"><span>相关阅读</span><a href="./multica.html">一张工单如何驱动多个 Agent</a></p></div>
     </article>
   </div>
 </div></main>

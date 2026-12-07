@@ -32,24 +32,25 @@
     <aside class="toc"><nav aria-label="文章目录"><h2>本文目录</h2><ol><li><a href="#ai-新闻">AI 新闻</a></li><li><a href="#agent-技术推荐">Agent 技术推荐</a></li></ol></nav></aside>
     <article class="prose"><h2 id="ai-新闻">AI 新闻</h2>
 <h3 id="glm-54-上线-mistral-cloud">GLM-5.4 上线 Mistral Cloud</h3>
-<p>Mistral 于 12 月 2 日宣布接入 GLM-5.4。模型支持图像输入和最高 100 万
-token 的上下文窗口，Mistral Cloud 的 API 标价与 GLM-5.3
+<p>Mistral 于 12 月 2 日宣布在 Mistral Cloud 上线智谱的
+GLM-5.4。模型支持图像输入和最高 100 万 token 的上下文窗口，Mistral Cloud
+的 API 标价与 GLM-5.3
 相同。评估升级时，可以沿用同一批跨文件修改与截图驱动的 UI
 任务，对照通过率、耗时和实际调用成本。<a
 href="https://mistral.ai/news/glm-5-4/">Mistral 公告</a></p>
 <h3 id="codex-cli-01730-支持工具调用前的失败即阻断">Codex CLI 0.173.0
 支持工具调用前的失败即阻断</h3>
-<p>12 月 2 日发布的版本允许受支持的同步命令与 MCP 工具钩子将
-<strong>onFailure</strong> 设为 <strong>block</strong>。这样
-<strong>PreToolUse</strong>
-检查失败时，工具不会运行。接入时应区分必须阻断的策略检查和非关键的日志记录，避免日志故障也让正常任务停下来。<a
+<p>12 月 2 日发布的版本支持将适用的同步命令和 MCP 工具钩子的
+<code>onFailure</code> 设为
+<code>block</code>。这样一来，<code>PreToolUse</code>
+钩子失败就会阻止工具执行。接入时应区分必须阻断的策略检查和非关键的日志记录，避免日志故障也让正常任务停下来。<a
 href="https://github.com/openai/codex/releases/tag/rust-v0.173.0">Codex
 发布记录</a></p>
 <h3 id="aws-finops-agent-预览可跨账号排查成本异常">AWS FinOps Agent
 预览可跨账号排查成本异常</h3>
 <p>AWS 12 月 2 日宣布，预览版可以在 AWS Organizations
 内读取多个成员账号的成本和用量，并结合 CloudWatch 指标、CloudTrail
-活动辅助排查。它适合先做只读归因，例如检验成本突增是否与同一时段的部署或资源变更有关。<a
+活动辅助排查。可以先做只读排查，比如核对成本是否在某次部署或资源变更后开始上涨。<a
 href="https://aws.amazon.com/about-aws/whats-new/2026/12/aws-ops-agent-finops/">AWS
 公告</a></p>
 <h2 id="agent-技术推荐">Agent 技术推荐</h2>
@@ -58,10 +59,9 @@ id="freehand把整理上下文的时机交给模型">Freehand：把整理上下�
 <p>Freehand 预印本让模型管理自己的记忆与工作节奏，而不是由 Harness
 在固定阈值代为决定何时压缩。作者报告，在 11
 组前沿模型对照中，与模型的原生 Harness 相比，平均得分高 5.1 分、成本低
-49%；在较弱模型上，原生 Harness
-仍更好。这是论文所测任务的结果，不能直接推成所有 Agent
-都应该减少约束。<a href="https://arxiv.org/abs/2612.02442">预印本</a> ·
-<a href="https://github.com/microsoft/FreeHand">实现</a></p>
+49%；在较弱模型上，原生 Harness 仍更好。<a
+href="https://arxiv.org/abs/2612.02442">预印本</a> · <a
+href="https://github.com/microsoft/FreeHand">实现</a></p>
 <p><strong>一个可复测的对照：</strong>
 固定模型、工具权限、预算和一组跨文件任务，只改变上下文整理策略。一组使用固定阈值压缩，另一组让模型自主整理。记录任务通过率、成本，以及整理后哪些要求被遗漏。</p>
 </article>

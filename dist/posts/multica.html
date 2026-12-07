@@ -30,10 +30,9 @@
   </div>
   <figure class="article-cover"><img src="../assets/multica-cover.webp" alt="连接到同一张白色卡片的电路板" width="1200" height="800"></figure>
   <div class="reader">
-    <aside class="toc"><nav aria-label="文章目录"><h2>本文目录</h2><ol><li><a href="#五个对象怎样分工">五个对象怎样分工</a></li><li><a href="#从派单到回传源码走一遍">从派单到回传，源码走一遍</a></li><li><a href="#断线时到底哪一层在等">断线时，到底哪一层在等</a></li><li><a href="#squad-用评论做交接workflow-用状态约束交接">Squad
-用评论做交接，Workflow 用状态约束交接</a></li><li><a href="#接力时哪些上下文能带走">接力时，哪些上下文能带走</a></li><li><a href="#怎么体验以及它的适用边界">怎么体验，以及它的适用边界</a></li></ol></nav></aside>
+    <aside class="toc"><nav aria-label="文章目录"><h2>本文目录</h2><ol><li><a href="#五个对象怎样分工">五个对象怎样分工</a></li><li><a href="#从派单到回传源码走一遍">从派单到回传，源码走一遍</a></li><li><a href="#断线时到底哪一层在等">断线时，到底哪一层在等</a></li><li><a href="#squad-用评论做交接workflow-用状态约束交接">Squad 用评论做交接，Workflow 用状态约束交接</a></li><li><a href="#接力时哪些上下文能带走">接力时，哪些上下文能带走</a></li><li><a href="#怎么体验以及它的适用边界">怎么体验，以及它的适用边界</a></li></ol></nav></aside>
     <article class="prose">
-      <p class="inline-demo"><strong>深度版：</strong> <a href="/anatomy/multica.html">Multica 4+1 架构、核心代码链路与运维</a></p><blockquote>
+      <p class="inline-demo"><strong>深度版：</strong> <a href="/anatomy/multica.html">Multica：4+1 架构、调度与运维</a></p><blockquote>
 <p>2026-12-01 · 源码基线为 <code>7c761df</code>。GitHub Releases
 核查时标记的最新正式版为
 v0.13.0。本文结合公开源码与官方文档，运行场景为代码走读示例，未搭建实例实测。<a
@@ -61,35 +60,36 @@ href="https://multica.ai/docs/developers/architecture">项目架构</a></p>
 <tbody>
 <tr class="odd">
 <td>Issue</td>
-<td>保存工作目标、负责人、讨论和当前业务状态</td>
-<td>修复 CSV 导出列顺序</td>
+<td>团队围绕这张工单定需求、派活、讨论和验收</td>
+<td>QA 在「修复 CSV 导出列顺序」工单里写明预期列名</td>
 </tr>
 <tr class="even">
 <td>Agent</td>
-<td>保存团队可复用的身份、说明、Skills、模型、执行配置和访问权限</td>
-<td>后端开发 Agent</td>
+<td>像一个可重复派活的团队角色，带着自己的技能、工具设置和权限</td>
+<td>把工单派给熟悉导出模块的后端开发 Agent</td>
 </tr>
 <tr class="odd">
 <td>Run</td>
-<td>记录一次触发、排队、执行、消息和结果。在后端主要叫 Task</td>
-<td>根据 QA 评论修正空数据边界</td>
+<td>每接手一次就留下一条运行记录：做了什么，产出了什么；服务端称作
+Task</td>
+<td>QA 提出空表也要保留表头后，开启一轮修正</td>
 </tr>
 <tr class="even">
 <td>Runtime</td>
-<td>表示某个工作区可用的一份执行能力，通常是一台机器上的一个编码工具或自定义配置</td>
-<td>构建机上的 Codex</td>
+<td>告诉团队这活能在哪台机器、用哪套工具和配置来做</td>
+<td>用构建机上的 Codex 改导出逻辑并跑回归</td>
 </tr>
 <tr class="odd">
 <td>Daemon</td>
-<td>在执行机器上负责注册
-Runtime、发送心跳、领取任务、准备目录和驱动工具</td>
-<td>构建机上的 <code>multica</code> 后台进程</td>
+<td>在机器上报到、领活、准备工作目录，再启动编码工具并回传进度</td>
+<td>构建机上的 <code>multica</code> 后台进程领单并启动 Codex</td>
 </tr>
 </tbody>
 </table>
 <p>一张 Issue 可以对应多次 Run，一台机器上的 Daemon 可以注册多个
-Runtime。比如同一构建机可以提供 Codex 和 Claude Code 两个 Runtime。Agent
-是配置，收到工作后才生成 Run。<a
+Runtime。比如同一构建机可以提供 Codex 和 Claude Code 两个
+Runtime。同一个 Agent 可以接着处理 QA 的反馈；新一轮执行会有自己的
+Run，需求和验收仍在原工单上。<a
 href="https://multica.ai/docs/agents">Agents</a> · <a
 href="https://multica.ai/docs/daemon-runtimes">Daemon and
 runtimes</a></p>
@@ -307,7 +307,7 @@ claim</strong>。前者让用户能区分「这次执行结束」与「需求验
 Agent 交接也可以用持久事件和独立 Run 表达，Leader
 的进程只占用它实际决策的时间。</p>
 
-      <div class="post-end"><p><a href="/specials/multica/">打开完整运行模拟</a></p><p class="read-next"><span>相关阅读</span><a href="../projects.html#ohmyworkpanel">把协作流程做成产品 · ohMyWorkPanel</a></p></div>
+      <div class="post-end"><p><a href="/specials/multica/">打开完整运行模拟</a></p><p class="read-next"><span>相关阅读</span><a href="../projects.html#ohmyworkpanel">ohMyWorkPanel</a></p></div>
     </article>
   </div>
 </div></main>

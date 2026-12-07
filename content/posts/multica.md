@@ -6,13 +6,13 @@
 
 | 对象 | 负责什么 | 实例 |
 | --- | --- | --- |
-| Issue | 保存工作目标、负责人、讨论和当前业务状态 | 修复 CSV 导出列顺序 |
-| Agent | 保存团队可复用的身份、说明、Skills、模型、执行配置和访问权限 | 后端开发 Agent |
-| Run | 记录一次触发、排队、执行、消息和结果。在后端主要叫 Task | 根据 QA 评论修正空数据边界 |
-| Runtime | 表示某个工作区可用的一份执行能力，通常是一台机器上的一个编码工具或自定义配置 | 构建机上的 Codex |
-| Daemon | 在执行机器上负责注册 Runtime、发送心跳、领取任务、准备目录和驱动工具 | 构建机上的 `multica` 后台进程 |
+| Issue | 团队围绕这张工单定需求、派活、讨论和验收 | QA 在「修复 CSV 导出列顺序」工单里写明预期列名 |
+| Agent | 像一个可重复派活的团队角色，带着自己的技能、工具设置和权限 | 把工单派给熟悉导出模块的后端开发 Agent |
+| Run | 每接手一次就留下一条运行记录：做了什么，产出了什么；服务端称作 Task | QA 提出空表也要保留表头后，开启一轮修正 |
+| Runtime | 告诉团队这活能在哪台机器、用哪套工具和配置来做 | 用构建机上的 Codex 改导出逻辑并跑回归 |
+| Daemon | 在机器上报到、领活、准备工作目录，再启动编码工具并回传进度 | 构建机上的 `multica` 后台进程领单并启动 Codex |
 
-一张 Issue 可以对应多次 Run，一台机器上的 Daemon 可以注册多个 Runtime。比如同一构建机可以提供 Codex 和 Claude Code 两个 Runtime。Agent 是配置，收到工作后才生成 Run。[Agents](https://multica.ai/docs/agents) · [Daemon and runtimes](https://multica.ai/docs/daemon-runtimes)
+一张 Issue 可以对应多次 Run，一台机器上的 Daemon 可以注册多个 Runtime。比如同一构建机可以提供 Codex 和 Claude Code 两个 Runtime。同一个 Agent 可以接着处理 QA 的反馈；新一轮执行会有自己的 Run，需求和验收仍在原工单上。[Agents](https://multica.ai/docs/agents) · [Daemon and runtimes](https://multica.ai/docs/daemon-runtimes)
 
 <figure class="article-figure"><figcaption>从 Issue 到编码工具</figcaption><ol class="diagram"><li><strong>Issue</strong><span>团队派单</span></li><li><strong>Go 服务</strong><span>创建 Run，经 PostgreSQL 入队</span></li><li><strong>Daemon</strong><span>领取 Run，准备目录</span></li><li><strong>编码工具</strong><span>执行，Daemon 回传事件</span></li></ol></figure>
 

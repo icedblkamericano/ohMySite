@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f9f5">
+  <meta name="description" content="从执行器离线后的任务归属，追问到工作区恢复与交付验证。">
+  <meta property="og:title" content="企业微信 AI 应用后台 · 模拟面试 · ohMySite">
+  <meta property="og:description" content="从执行器离线后的任务归属，追问到工作区恢复与交付验证。">
+  <meta property="og:url" content="https://ohmysite.icedblkamericano.chatgpt.site/interviews/wecom-practice.html">
+  <title>企业微信 AI 应用后台 · 模拟面试 · ohMySite</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../assets/ohmysite.css">
+  <script defer src="../blog.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="oh-shell"><div class="oh-shell-inner">
+  <a class="oh-logo" href="/index.html" aria-label="ohMySite 首页"><span aria-hidden="true">o.</span>ohMySite</a>
+  <nav class="oh-links" aria-label="主导航"><a href="/index.html">文章</a><a href="/topics.html">专题</a><a href="/projects.html">项目</a><a href="/about.html" aria-current="page">关于</a></nav>
+  <a class="oh-github" href="/about.html#resources">资料</a>
+</div></div>
+<main id="main"><div class="wrap article-shell"><header class="article-heading">
+      <a class="breadcrumb" href="/about.html#interviews">关于 / Agent 面经</a>
+      <div class="row-meta"><span class="category">模拟练习</span></div><h1>企业微信 AI 应用后台 · 模拟面试</h1><p>从执行器离线后的任务归属，追问到工作区恢复与交付验证。</p></header>
+      <div class="reader"><aside class="toc"><nav aria-label="文章目录"><h2>本文目录</h2><ol><li><a href="#调度与会话">调度与会话</a></li><li><a href="#超时之后谁能接手工作目录">超时之后，谁能接手工作目录？</a></li><li><a href="#如何证明任务真的完成">如何证明任务真的完成？</a></li></ol></nav></aside>
+      <article class="prose"><p>这份笔记整理自 2026 年 11 月 11 日的一次模拟面试。练习围绕多 Agent 工作台展开。下文按追问的主题归纳，供练习使用。</p>
+<h2 id="调度与会话">调度与会话</h2>
+<p>负责人把一项修改交给执行器后，如何知道谁还持有任务？练习时先画出任务、执行器和工作目录的对应关系，再解释后台运行的 CLI 会话（Headless Session）由谁创建、观察和回收。</p>
+<h2 id="超时之后谁能接手工作目录">超时之后，谁能接手工作目录？</h2>
+<p>「等待结果超时」和「进程已经退出」是两种状态。可以从一个具体现场开始讲：旧执行器没有返回，新执行器能否接手同一目录？回答时标明自己能观察到的进程、任务所有权和最后一次状态更新，再说明还有哪一步需要确认。</p>
+<h2 id="如何证明任务真的完成">如何证明任务真的完成？</h2>
+<p>把一次执行留下的三份材料摆在一起：工具调用事件说明执行器尝试了什么，Git diff 说明工作区发生了哪些变化，测试结果说明哪些行为通过了验证。沿同一个任务解释三者如何对应，也说明哪一项证据缺失时还不能交付。</p>
+</article></div></div></main>
+<footer class="footer"><div class="wrap"><a href="../index.html" class="footer-logo">ohMySite<span>.</span></a><span>icedblkamericano · Agent 工程笔记</span><a href="../about.html">关于本站</a></div></footer>
+</body>
+</html>

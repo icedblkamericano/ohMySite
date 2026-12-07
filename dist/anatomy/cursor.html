@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f9f5">
+  <meta name="description" content="拆开编辑器会话、云端执行环境、分支与变更复核。">
+  <meta property="og:title" content="Cursor · 拆解系列 · ohMySite">
+  <meta property="og:description" content="拆开编辑器会话、云端执行环境、分支与变更复核。">
+  <meta property="og:url" content="https://ohmysite.icedblkamericano.chatgpt.site/anatomy/cursor.html">
+  <title>Cursor · 拆解系列 · ohMySite</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../assets/ohmysite.css">
+  <script defer src="../blog.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="oh-shell"><div class="oh-shell-inner">
+  <a class="oh-logo" href="/index.html" aria-label="ohMySite 首页"><span aria-hidden="true">o.</span>ohMySite</a>
+  <nav class="oh-links" aria-label="主导航"><a href="/index.html">文章</a><a href="/topics.html" aria-current="page">专题</a><a href="/projects.html">项目</a><a href="/about.html">关于</a></nav>
+  <a class="oh-github" href="/about.html#resources">资料</a>
+</div></div>
+<main id="main">
+<div class="wrap article-shell">
+  <div class="article-heading">
+    <a class="breadcrumb" href="/topics.html#source-analysis">专题 / 源码与工具 / 源码拆解</a>
+    <div class="row-meta"><span class="category">拆解系列</span><span>公开产品架构</span></div>
+    <h1>Cursor</h1>
+    <p>拆开编辑器会话、云端执行环境、分支与变更复核。</p>
+  </div>
+  <div class="reader">
+    <aside class="toc"><nav aria-label="文章目录"><h2>本文目录</h2><ol><li><a href="#证据边界">证据边界</a></li><li><a href="#开发视图可见集成边界">开发视图：可见集成边界</a></li><li><a href="#1-场景与运维云端能改代码为什么测试跑不通">＋1
+场景与运维：云端能改代码，为什么测试跑不通</a></li></ol></nav></aside>
+    <article class="prose"><h2 id="证据边界">证据边界</h2>
+<p>按 Cursor
+的公开产品与技术资料复盘，不推测编辑器内部索引服务或私有调度器的代码。站内保留原有<a
+href="/specials/tool-fieldguide/cursor.html">工具使用导览</a>；本文关心本地、远程以及复核的边界。</p>
+<h2
+id="逻辑视图区分对话执行环境与变更集">逻辑视图：区分对话、执行环境与变更集</h2>
+<p>对话提供任务、当前解释和观察结果；执行环境提供代码树、终端与工具；变更集提供版本控制可复核的交付结果。把三者分开有一个实用好处：云端回复“做完了”时，仍能独立核查目标分支、具体
+diff 与测试结果。</p>
+<h2 id="开发视图可见集成边界">开发视图：可见集成边界</h2>
+<table>
+<thead>
+<tr class="header">
+<th>公开接口或组件</th>
+<th>责任边界</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>编辑器与 Agents Window</td>
+<td>提交任务、观察和管理会话，汇合不同环境的结果</td>
+</tr>
+<tr class="even">
+<td>Cloud Agent 与 cloud subagent</td>
+<td>在远程环境执行；官方材料描述了可让远程子任务后台运行的方式</td>
+</tr>
+<tr class="odd">
+<td>环境与版本控制</td>
+<td>初始化依赖、执行测试，保存可比较的分支或变更</td>
+</tr>
+</tbody>
+</table>
+<p>在官方公开材料中，这些是用户与集成方可以辨认的边界，不是内部包名。<a
+href="https://cursor.com/changelog/cloud-in-agents-window">Agents Window
+与云端子代理更新</a></p>
+<h2
+id="进程与物理视图先初始化再执行再验收">进程与物理视图：先初始化，再执行，再验收</h2>
+<p>远程运行先要得到可用的仓库和环境，随后由 Agent
+读取、修改并测试，最后由工程团队复核变更。Cursor
+的自托管方案曾明确区分由 Cursor
+承担的编排、模型访问与界面，和组织自己控制的运行基础设施、构建环境及网络。不要把开发机上的依赖、登录状态或未提交文件假定为已经同步到云端。<a
+href="https://cursor.com/blog/self-hosted-cloud-agents">自托管架构说明</a></p>
+<h2 id="1-场景与运维云端能改代码为什么测试跑不通">＋1
+场景与运维：云端能改代码，为什么测试跑不通</h2>
+<p>把故障切成环境初始化、仓库基线、依赖安装、工具鉴权和任务本身。先记录提交
+SHA、安装日志与失败命令，再看是不是模型选择了错误步骤。团队维护上，优先把环境初始化做成可重复配置，使同一提交可在本地与云端用同样的测试入口复现。</p>
+</article>
+  </div>
+</div></main>
+<footer class="footer"><div class="wrap"><a href="../index.html" class="footer-logo">ohMySite<span>.</span></a><span>icedblkamericano · Agent 工程笔记</span><a href="../about.html">关于本站</a></div></footer>
+</body>
+</html>

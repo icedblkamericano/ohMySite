@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用数学推导、METR 软件任务时长和 Epoch 综合能力指数，检验 AI 模型落后固定时间时，能力差距如何变化。">
+  <meta name="theme-color" content="#f6f8fb">
+  <title>模型前沿差距研究</title>
+  
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/site.css">
+  <script defer src="./assets/research-data.js"></script>
+  <script defer src="./assets/site.js"></script>
+<link rel="canonical" href="https://ohmysite.icedblkamericano.chatgpt.site/specials/model-frontier/">
+<link rel="stylesheet" href="/specials/special-shell.css">
+</head>
+<body>
+<nav class="ohmysite-migration-nav" aria-label="ohMySite 导航"><a href="/index.html">ohMySite</a><a href="/topics.html">专题</a><a href="/projects.html">项目</a></nav>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="shell header-row">
+      <a class="brand" href="#main"><img src="./assets/icon.svg" alt="" width="35" height="35"><span>模型前沿差距研究</span></a>
+      <nav aria-label="章节">
+        <a href="#proof">数学证明</a>
+        <a href="#metr">增长曲线</a>
+        <a href="#eci">开闭源差距</a>
+        <a href="#sources">来源</a>
+      </nav>
+      <a class="header-download" href="./assets/ai-frontier-lag-study.pdf" download>下载报告 <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero shell" aria-labelledby="title">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="signal"></span> 研究简报 <span class="separator"></span><time datetime="2026-11-10">2026.11.10</time></div>
+        <h1 id="title">落后 4 个月，<br>差距会<span>越来越大吗？</span></h1>
+        <p class="hero-lede">如果前沿以固定周期翻倍，而追赶者始终落后同样长的时间，<strong>绝对差距会扩大，相对倍数保持不变。</strong></p>
+        <p class="hero-body">我们用 METR 的软件任务时长检验增长曲线，再用 Epoch 的公开数据追踪开闭源模型之间的实际差距。</p>
+        <div class="actions">
+          <a href="#proof" class="button primary">阅读研究 <span aria-hidden="true">↓</span></a>
+          <a href="./assets/ai-frontier-lag-replication.zip" class="button subtle" download>下载复现包 <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+
+      <div class="sim-card" id="simulation">
+        <div class="sim-head">
+          <div><div class="overline">交互演示</div><h2>固定滞后模拟</h2></div>
+          <span class="badge">数学情景</span>
+        </div>
+        <div class="sim-values" aria-live="polite">
+          <div><span>第 8 个月的绝对差</span><strong><span id="sim-gap">8.00</span> <small>小时</small></strong></div>
+          <div><span>前沿 ÷ 追赶者</span><strong><span id="sim-ratio">2.00</span> <small>倍</small></strong></div>
+        </div>
+        <div class="legend" aria-label="图例">
+          <span><i class="key blue"></i>前沿</span><span><i class="key teal"></i>追赶者</span>
+        </div>
+        <div class="plot sim-plot" id="sim-plot"></div>
+        <div class="sim-controls">
+          <label for="lag"><span>落后时间 <output id="lag-output" for="lag">4 个月</output></span><input id="lag" type="range" min="0" max="12" step="0.5" value="4"></label>
+          <label for="doubling"><span>翻倍周期 <output id="doubling-output" for="doubling">4 个月</output></span><input id="doubling" type="range" min="2" max="12" step="0.5" value="4"></label>
+        </div>
+        <p class="sim-note">假设起点的前沿任务时长为 4 小时。图中时长按人类专家完成任务所需的时间衡量。</p>
+      </div>
+    </section>
+
+    <section class="shell snapshot" aria-label="研究结果速览">
+      <a href="#metr"><span class="snap-label">01 / 软件任务时长</span><strong>125 <small>天</small></strong><span>METR 样本拟合的翻倍周期</span></a>
+      <a href="#eci"><span class="snap-label">02 / 开闭源分差</span><strong>7 <small>次缩小</small></strong><span>21 次相邻观测中的回落次数</span></a>
+      <a href="#deepseek"><span class="snap-label">03 / Flash 1017</span><strong>226 <small>天</small></strong><span>按发布日回溯的综合指数时间差</span></a>
+    </section>
+
+    <section class="shell chapter proof" id="proof" aria-labelledby="proof-title">
+      <div class="section-intro">
+        <span class="chapter-index">01 / 数学证明</span>
+        <h2 id="proof-title">同样的时间差，两种差距</h2>
+        <p>设前沿能力为 <var>F(t)</var>，固定翻倍周期为 <var>T</var>，追赶者落后 <var>d</var>。在可比较倍数的指标上，前沿是 <span class="math">F(t) = F₀ × 2<sup>t/T</sup></span>，追赶者是 <span class="math">F(t − d)</span>。</p>
+      </div>
+      <div class="proof-grid">
+        <article class="formula-card">
+          <span class="formula-label">绝对差 · 随前沿增长</span>
+          <p class="equation">F(t) × (1 − 2<sup>−d/T</sup>)</p>
+          <p>固定 <var>d</var> 和 <var>T</var> 时，括号内是常数。只要 <var>d</var> 大于 0，绝对差也以周期 <var>T</var> 翻倍。</p>
+        </article>
+        <article class="formula-card">
+          <span class="formula-label teal-text">相对倍数 · 取决于 d/T</span>
+          <p class="equation">F(t) / F(t − d) = 2<sup>d/T</sup></p>
+          <p>倍数与当前时间 <var>t</var> 无关。固定落后时间下，若最近这段时间的前沿增长倍率上升，相对差距才会扩大。</p>
+        </article>
+      </div>
+      <details class="explain">
+        <summary>增长速度变化时的推导</summary>
+        <p>令 <var>g(t)</var> 为 <span class="math">ln F(t)</span> 的增长率。前沿与追赶者的对数比值等于 <var>g</var> 在过去 <var>d</var> 时间内的积分。对时间求导得到 <span class="math">g(t) − g(t − d)</span>，大于零时，相对差距在该时点扩大。</p>
+        <p>用 METR 纪录模型的 128.7 天作为翻倍周期，固定落后 4 个月，对应约 <strong>1.93 倍</strong>。将来源给出的 104.4 至 158.0 天区间代入，对应约 1.71 至 2.24 倍。这是情景换算。</p>
+      </details>
+    </section>
+
+    <section class="chapter band" id="metr" aria-labelledby="metr-title">
+      <div class="shell">
+        <div class="section-intro">
+          <span class="chapter-index">02 / METR · 增长检验</span>
+          <h2 id="metr-title">软件任务时长曾近似指数增长</h2>
+          <p>使用 Time Horizon 1.1 的模型级 50% 时长。按人类专家完成任务所需的时间计量，取 2023 年起、点估计不超过 16 小时的 22 个模型。</p>
+        </div>
+        <div class="evidence-grid">
+          <figure class="figure-panel">
+            <div class="figure-heading"><h3>任务时长与发布日期</h3><span class="badge">对数纵轴</span></div>
+            <div class="legend"><span><i class="key dot blue"></i>模型观测</span><span><i class="key blue"></i>指数拟合</span><span><i class="key dash gray"></i>线性拟合</span><span><i class="key ring"></i>超出 16 小时</span></div>
+            <div class="plot metr-plot" id="metr-plot"></div>
+            <figcaption>实心点参与拟合。空心点超过 METR 标注的可靠测量范围。主样本最后一个模型发布于 2026-03-05。</figcaption>
+          </figure>
+          <aside class="metric-panel">
+            <span class="overline">22 个模型 · 50% 成功率</span>
+            <strong class="big-metric">125 <small>天</small></strong>
+            <p>全样本的估计翻倍周期。对数尺度 R² = 0.933。</p>
+            <dl>
+              <div><dt>仅使用纪录模型</dt><dd>128.7 天</dd></div>
+              <div><dt>同一批模型，80% 时长</dt><dd>127.3 天</dd></div>
+              <div><dt>从 2024 年起，50% 时长</dt><dd>108.0 天</dd></div>
+            </dl>
+            <a class="text-link" href="#validation">查看样本外误差 <span aria-hidden="true">↓</span></a>
+          </aside>
+        </div>
+        <div class="validation" id="validation">
+          <div><h3>哪条曲线更能预测后续模型？</h3><p>按发布日期滚动拟合，至少使用 8 个历史样本，预测下一个发布日期的全部模型。共 13 个日期、14 次预测。</p></div>
+          <div class="table-wrap"><table>
+            <caption class="sr-only">候选曲线的样本外预测误差</caption>
+            <thead><tr><th scope="col">候选曲线</th><th scope="col">对数 MAE</th><th scope="col">对数 RMSE</th></tr></thead>
+            <tbody><tr class="best"><th scope="row">指数曲线</th><td>0.402</td><td>0.520</td></tr><tr><th scope="row">对数二次曲线</th><td>0.446</td><td>0.576</td></tr><tr><th scope="row">幂律曲线</th><td>0.829</td><td>0.899</td></tr><tr><th scope="row">原尺度线性</th><td>1.586</td><td>1.610</td></tr></tbody>
+          </table></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell chapter" id="eci" aria-labelledby="eci-title">
+      <div class="section-intro">
+        <span class="chapter-index">03 / EPOCH AI · 差距检验</span>
+        <h2 id="eci-title">总体变宽，途中多次回落</h2>
+        <p>从 253 条记录中保留官方归类为开放或闭源权重的 231 条。每组前沿取观测日前已发布模型的最高 ECI 点估计。从 2025 年 1 月到 2026 年 10 月共 22 个观测日。</p>
+      </div>
+      <div class="eci-layout">
+        <div class="figure-panel eci-panel">
+          <div class="figure-heading"><h3>开闭源前沿随时间变化</h3></div>
+          <div class="chart-options" role="group" aria-label="选择图表指标">
+            <button type="button" data-mode="gap" aria-pressed="true">ECI 分差</button>
+            <button type="button" data-mode="frontier" aria-pressed="false">两条前沿</button>
+            <button type="button" data-mode="lag" aria-pressed="false">时间差</button>
+          </div>
+          <div class="legend" id="eci-legend"><span><i class="key blue"></i>闭源减开源</span></div>
+          <div class="plot eci-plot" id="eci-plot"></div>
+          <label class="date-control" for="eci-date"><span>观测日</span><input type="range" id="eci-date" min="0" max="21" value="21" step="1"><output id="eci-date-output" for="eci-date">2026-10-29</output></label>
+          <p class="figure-note" id="eci-description">分差按同一快照中的 ECI 点差计算。拖动滑块或点击图表查看观测日。</p>
+        </div>
+        <aside class="eci-detail" id="eci-detail" aria-live="polite">
+          <span class="overline" id="eci-current-date">2026-10-29</span>
+          <h3>观测日快照</h3>
+          <dl>
+            <div><dt>闭源前沿</dt><dd><span id="eci-closed">GPT-6 Astra</span><strong id="eci-closed-score">169.07</strong></dd></div>
+            <div><dt>开放权重前沿</dt><dd><span id="eci-open">DeepSeek V4.1 Flash 1017</span><strong id="eci-open-score">159.31</strong></dd></div>
+            <div><dt>分差 / 时间差</dt><dd><span id="eci-current-gap">9.76 分</span><strong id="eci-current-lag">238 天</strong></dd></div>
+          </dl>
+          <p class="snapshot-match">闭源首次达到当期开放权重分数的模型为 <strong id="eci-match">GPT-5.4 Pro</strong> <span id="eci-match-date">（2026-03-05）</span>。</p>
+        </aside>
+      </div>
+      <div class="observation">
+        <p>21 次相邻观测中，分差 <strong>10 次扩大、7 次缩小、4 次持平</strong>。2025 年的 12 个观测平均差 <strong>6.11 分</strong>，2026 年截至 10 月 29 日的 10 个观测平均差 <strong>9.41 分</strong>。</p>
+      </div>
+      <details class="explain" id="observations">
+        <summary>查看全部 22 个观测日</summary>
+        <div class="table-wrap observations-table">
+          <table>
+            <caption class="sr-only">开闭源前沿的全部月末观测</caption>
+            <thead><tr><th scope="col">观测日</th><th scope="col">开放权重前沿</th><th scope="col">闭源前沿</th><th scope="col">ECI 分差</th><th scope="col">时间差</th></tr></thead>
+            <tbody id="eci-rows"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section class="shell deepseek" id="deepseek" aria-labelledby="deepseek-title">
+      <div class="deep-copy">
+        <span class="chapter-index">04 / 案例</span>
+        <h2 id="deepseek-title">Flash 1017 落后多久？</h2>
+        <p>按 ECI 点估计，Flash 1017 得到 <strong>159.31</strong> 分。闭源前沿首次达到这个分数的是 2026-03-05 发布的 GPT-5.4 Pro。从那天到 Flash 1017 的 10 月 17 日发布日，相隔 <strong>226 天</strong>。</p>
+      </div>
+      <div class="deep-compare">
+        <div><span>Epoch 综合指数</span><strong>约 7.4 个月</strong><small>严格点估计，按模型发布日计算</small></div>
+        <div><span>Arena 编码 Agent 榜单</span><strong>约 4 个月</strong><small>此前对照 GPT-5.6 Sol 与 Sonnet 5 的发布日期</small></div>
+      </div>
+    </section>
+
+    <section class="shell chapter sources" id="sources" aria-labelledby="sources-title">
+      <div class="section-intro">
+        <span class="chapter-index">05 / 方法与复现</span>
+        <h2 id="sources-title">数据从哪里来？</h2>
+      </div>
+      <div class="source-grid">
+        <div class="limits">
+          <h3>解读边界</h3>
+          <p><strong>METR</strong> 样本小，模型家族可能相关，且高端测量会受任务难度上限影响。固定翻倍周期是历史拟合和模拟假设。</p>
+          <p><strong>Epoch ECI</strong> 是回溯性快照。点估计忽略统计不确定性。对照 2026 年 1 月 1 日至 5 月 28 日，本文点估计约 208 天，Epoch 按分布重叠口径估计约 4 个月。</p>
+          <div class="actions">
+            <a class="button primary" href="./assets/ai-frontier-lag-study.pdf" download>下载报告 <span aria-hidden="true">↓</span></a>
+            <a class="button subtle" href="./assets/ai-frontier-lag-replication.zip" download>数据与代码 <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+        <ol class="references">
+          <li><a href="https://arxiv.org/abs/2503.14499">Kwa 等 · Measuring AI Ability to Complete Long Software Tasks <span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://metr.org/time-horizons/">METR · Task-Completion Time Horizons <span aria-hidden="true">↗</span></a><div><a href="https://metr.org/blog/2026-01-29-time-horizon-1-1/">Time Horizon 1.1</a> · <a href="https://github.com/IAPS-AI/METR-Time-Horizons/blob/main/benchmark_results_1_1.yaml">数据镜像</a></div></li>
+          <li><a href="https://epoch.ai/eci">Epoch AI · Epoch Capabilities Index <span aria-hidden="true">↗</span></a><div><a href="https://epoch.ai/data/eci_scores.csv">官方 CSV</a> · <a href="https://github.com/thesvj/agi-tracker/tree/main/data">数据镜像</a> · CC BY 4.0</div></li>
+          <li><a href="https://epoch.ai/data-insights/open-closed-eci-gap">Epoch AI · 开闭源前沿的时间差估计 <span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://arena.ai/leaderboard/agent/code">Arena · 编码 Agent 排行榜 <span aria-hidden="true">↗</span></a></li>
+        </ol>
+      </div>
+    </section>
+  </main>
+  <footer><div class="shell footer-row"><span>模型前沿差距研究 <span class="separator"></span> 2026.11.10</span><a href="#main">返回顶部 ↑</a></div></footer>
+</body>
+</html>

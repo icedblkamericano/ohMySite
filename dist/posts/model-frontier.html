@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f9f5">
+  <meta name="description" content="用绝对差和相对倍数拆开一个常见判断，再看 METR 任务时长与 ECI 快照能支持什么。">
+  <meta property="og:title" content="固定落后几个月，模型差距会越来越大吗？ · ohMySite">
+  <meta property="og:description" content="用绝对差和相对倍数拆开一个常见判断，再看 METR 任务时长与 ECI 快照能支持什么。">
+  <meta property="og:url" content="https://ohmysite.icedblkamericano.chatgpt.site/posts/model-frontier.html">
+  <title>固定落后几个月，模型差距会越来越大吗？ · ohMySite</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../assets/ohmysite.css">
+  <script defer src="../blog.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="oh-shell"><div class="oh-shell-inner">
+  <a class="oh-logo" href="/index.html" aria-label="ohMySite 首页"><span aria-hidden="true">o.</span>ohMySite</a>
+  <nav class="oh-links" aria-label="主导航"><a href="/index.html" aria-current="page">文章</a><a href="/topics.html">专题</a><a href="/projects.html">项目</a><a href="/about.html">关于</a></nav>
+  <a class="oh-github" href="/about.html#resources">资料</a>
+</div></div>
+<main id="main">
+<div class="wrap article-shell">
+  <div class="article-heading">
+    <a class="breadcrumb" href="../index.html#posts">文章</a>
+    <div class="row-meta"><span class="category">模型研究</span><time datetime="2026-11-10">2026.11.10</time><span>icedblkamericano</span></div>
+    <h1>固定落后几个月，模型差距会越来越大吗？</h1>
+    <p>用绝对差和相对倍数拆开一个常见判断，再看 METR 任务时长与 ECI 快照能支持什么。</p>
+  </div>
+  
+  <div class="reader">
+    <aside class="toc"><nav aria-label="文章目录"><h2>本文目录</h2><ol><li><a href="#样本里的软件任务时长">样本里的软件任务时长</a></li><li><a href="#开闭源的历史分差会回落">开闭源的历史分差会回落</a></li><li><a href="#两个结论怎样一起用">两个结论怎样一起用</a></li></ol></nav></aside>
+    <article class="prose">
+      <p>「固定落后四个月，能力差距会越来越大吗？」回答前要先选一个有意义的量。例如同一批软件任务、同一成功率下，可完成的任务时长有实际倍数含义。综合指数则适合比较同一版数据里的点差。</p>
+<h2
+id="固定时差和固定翻倍周期意味着什么">固定时差和固定翻倍周期意味着什么</h2>
+<p>设前沿能力为 <code>F(t) = F₀ × 2^(t/T)</code>，翻倍周期为
+<code>T</code>，追赶者比前沿落后 <code>d</code> 个时间单位，能力等于
+<code>F(t−d)</code>。</p>
+<table>
+<thead>
+<tr class="header">
+<th>差距怎么定义</th>
+<th>数学结果</th>
+<th>固定 T 与 d 时</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>绝对差</td>
+<td><code>F(t) × (1 − 2^(−d/T))</code></td>
+<td>随前沿能力增长</td>
+</tr>
+<tr class="even">
+<td>相对倍数</td>
+<td><code>2^(d/T)</code></td>
+<td>保持恒定</td>
+</tr>
+</tbody>
+</table>
+<p>举例，前沿每四个月翻一倍，追赶者也刚好落后四个月。两者可以从 4 小时对
+2 小时，走到 16 小时对 8 小时。绝对差从 2 小时变为 8 小时，倍数仍是
+2。若前沿在每个四个月窗口内的增长倍率继续升高，固定时差对应的相对倍数才会随之上升。</p>
+<h2 id="样本里的软件任务时长">样本里的软件任务时长</h2>
+<p>原研究使用 METR Time Horizon 1.1 的模型级 50%
+任务时长。这个指标以人类专家完成任务的时长描述难度。研究保留 2023
+年起、点估计不超过 16 小时的 22 个模型，按发布日期拟合，得到约 125
+天翻倍。只保留刷新纪录的模型时约 129
+天。扩展窗口预测里，固定翻倍周期的指数在四个候选中误差最低。</p>
+<p>这些数字属于原报告采用的样本和版本。模型家族相关、任务选择和高端估计饱和都会影响结果，滚动预测不足以把样本内的增长速度外推到未来。<a
+href="https://metr.org/time-horizons/">METR 任务时长研究</a></p>
+<h2 id="开闭源的历史分差会回落">开闭源的历史分差会回落</h2>
+<p>原报告还用 Epoch 综合能力指数 ECI
+看另一件事。每个观测点取开源与闭源权重各自的历史最高点，比较同版指数的点差。21
+次相邻月度观测中，分差扩大 10 次、缩小 7 次、持平 4
+次。样本里的开闭源差距经历了反复变化。ECI
+是基于多项测评校准的综合指标，数据覆盖和历史分数会随版本更新。<a
+href="https://epoch.ai/data/eci-documentation/methodology">Epoch ECI
+方法</a></p>
+<h2 id="两个结论怎样一起用">两个结论怎样一起用</h2>
+<p>固定落后时间加固定翻倍周期，能推出绝对差扩大、相对倍数恒定。现实里要另查三件事：落后时间有没有变，前沿增长率有没有变，以及用了哪种能力指标。这样才能解释为什么一段时期里的平均分差可以变宽，同时仍存在一次发布后追近的现象。</p>
+<p>这篇是 2026 年 11
+月研究的网页节选。完整专题保留了样本定义、开闭源曲线和复现口径。</p>
+
+      <div class="post-end"><p><a href="/specials/model-frontier/">查看完整研究图表</a></p><p class="read-next"><span>相关阅读</span><a href="./fable.html">回到一次模型发布 · Claude Fable 5.2</a></p></div>
+    </article>
+  </div>
+</div></main>
+<footer class="footer"><div class="wrap"><a href="../index.html" class="footer-logo">ohMySite<span>.</span></a><span>icedblkamericano · Agent 工程笔记</span><a href="../about.html">关于本站</a></div></footer>
+</body>
+</html>

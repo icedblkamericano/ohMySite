@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f9f5">
+  <meta name="description" content="按办公任务、技能、连接器、权限和产物验收划分责任边界。">
+  <meta property="og:title" content="WorkBuddy · 拆解系列 · ohMySite">
+  <meta property="og:description" content="按办公任务、技能、连接器、权限和产物验收划分责任边界。">
+  <meta property="og:url" content="https://ohmysite.icedblkamericano.chatgpt.site/anatomy/workbuddy.html">
+  <title>WorkBuddy · 拆解系列 · ohMySite</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../assets/ohmysite.css">
+  <script defer src="../blog.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="oh-shell"><div class="oh-shell-inner">
+  <a class="oh-logo" href="/index.html" aria-label="ohMySite 首页"><span aria-hidden="true">o.</span>ohMySite</a>
+  <nav class="oh-links" aria-label="主导航"><a href="/index.html">文章</a><a href="/topics.html" aria-current="page">专题</a><a href="/projects.html">项目</a><a href="/about.html">关于</a></nav>
+  <a class="oh-github" href="/about.html#resources">资料</a>
+</div></div>
+<main id="main">
+<div class="wrap article-shell">
+  <div class="article-heading">
+    <a class="breadcrumb" href="/topics.html#source-analysis">专题 / 源码与工具 / 源码拆解</a>
+    <div class="row-meta"><span class="category">拆解系列</span><span>官方文档与接口</span></div>
+    <h1>WorkBuddy</h1>
+    <p>按办公任务、技能、连接器、权限和产物验收划分责任边界。</p>
+  </div>
+  <div class="reader">
+    <aside class="toc"><nav aria-label="文章目录"><h2>本文目录</h2><ol><li><a href="#证据边界">证据边界</a></li><li><a href="#开发视图从接口观察扩展点">开发视图：从接口观察扩展点</a></li><li><a href="#1-场景与运维把外部数据整理为内部报告">＋1
+场景与运维：把外部数据整理为内部报告</a></li></ol></nav></aside>
+    <article class="prose"><h2 id="证据边界">证据边界</h2>
+<p>按 WorkBuddy Enterprise
+的公开说明和站内已有导览做接口拆解。桌面端私有执行器、调度与重试内部实现未核实；企业版本说明也不等同每个发行版本的功能表。</p>
+<h2
+id="逻辑视图把办公任务拆成三种边界">逻辑视图：把办公任务拆成三种边界</h2>
+<p>任务描述交代目标和产物；<strong>技能</strong>提供可复用的脚本与工作流；<strong>连接器</strong>为任务提供外部服务操作。它们分别回答“做什么”“按哪套流程做”和“去哪里读写”。连接器可用不等于所有动作都获授权。<a
+href="https://cloud.tencent.com/document/product/1831/134432">技能文档</a>
+· <a
+href="https://cloud.tencent.com/document/product/1831/134525">连接器文档</a></p>
+<h2 id="开发视图从接口观察扩展点">开发视图：从接口观察扩展点</h2>
+<p>将重复的报表、整理或文件生成流程封装成技能，维护输入要求、输出格式和版本。外部服务接入作为独立连接器管理身份及权限。站内演示方向和安装入口见
+<a href="/specials/tool-fieldguide/workbuddy.html">WorkBuddy
+工具导览</a>。这些是扩展契约，并不是对内部模块布局的描述。</p>
+<h2
+id="进程与物理视图本地文件和远端数据分别治理">进程与物理视图：本地文件和远端数据分别治理</h2>
+<p>从使用者视角，一次任务可能读取授权的本地目录，再经连接器访问服务，最终生成用户可检查的文件。运行维护要分开看桌面端路径权限、外部服务凭据、调用记录和输出位置；不把连通性或状态都归结为“Agent
+没执行”。</p>
+<h2 id="1-场景与运维把外部数据整理为内部报告">＋1
+场景与运维：把外部数据整理为内部报告</h2>
+<p>建议先在样例目录验证只读采集和报告生成，再把“将报告发送到群组”作为独立的已授权操作。用文件存在性、目标目录、报告字段与服务回执逐步验收，而不是只看对话显示已完成。排障时优先区分目录不可读、连接器失权和写出失败。本节是通用维护建议，不代表产品内置了相同流程。</p>
+</article>
+  </div>
+</div></main>
+<footer class="footer"><div class="wrap"><a href="../index.html" class="footer-logo">ohMySite<span>.</span></a><span>icedblkamericano · Agent 工程笔记</span><a href="../about.html">关于本站</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f5ed">
+<meta name="description" content="从一次代码修复走进 Claude Code、Codex 与 DeepSeek Harness，追踪 Agent Loop、工具执行、会话状态和扩展边界。">
+<title>拆解系列 · 三种 Coding Agent 的 Harness · ohMySite</title>
+<style>
+:root{--paper:#f6f5ed;--panel:#fcfbf5;--ink:#20251d;--sub:#4d5548;--muted:#5d6658;--line:#cbd0bc;--olive:#374623;--deep:#252f1e;--lime:#e4eea6;--claude:#aa4f35;--codex:#486343;--dsh:#405b9a;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--sans:Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:82px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 var(--sans)}a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #45641f;outline-offset:4px}button:disabled{cursor:default}svg{display:block}h1,h2,h3,p{margin:0}code{font-family:var(--mono);font-size:.89em;overflow-wrap:anywhere}.wrap{width:min(1232px,calc(100% - 80px));margin-inline:auto}.mono,.eyebrow,.tag,.number,.kicker{font-family:var(--mono);letter-spacing:.055em}.eyebrow{font-size:12px;font-weight:750;color:var(--olive)}.tag{display:inline-flex;align-items:center;gap:7px;width:max-content;max-width:100%;border:1px solid currentColor;border-radius:100px;padding:2px 9px;font-size:11px;line-height:1.5;font-weight:680;white-space:nowrap}.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}.skip{position:fixed;top:8px;left:8px;transform:translateY(-150%);padding:7px 13px;background:white;z-index:20}.skip:focus{transform:none}.site-head{background:#f6f5edf5;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}.head-inner{height:67px;display:flex;justify-content:space-between;align-items:center;gap:22px}.brand{text-decoration:none;display:flex;gap:11px;align-items:center;font-size:16px;font-weight:850;line-height:1.25;white-space:nowrap}.brand svg{width:31px;height:31px}.brand small{display:block;color:var(--muted);font:9px/1.5 var(--mono);letter-spacing:.09em}.nav{display:flex;gap:26px;align-items:center}.nav a{font-size:14px;font-weight:660;text-decoration:none;color:var(--sub);white-space:nowrap}.nav a:hover{text-decoration:underline;text-underline-offset:5px}.share,.secondary,.primary{display:inline-flex;justify-content:center;align-items:center;gap:9px;text-decoration:none;border:1px solid var(--ink);font-weight:750;min-height:44px;padding:0 15px;white-space:nowrap}.share,.secondary{background:transparent}.share:hover,.secondary:hover{background:#e9ecd9}.share{min-height:36px;font-size:13px}.share svg,.primary svg,.secondary svg{width:15px;height:15px}.primary{background:var(--deep);color:#f9f9eb}.primary:hover{background:#42522e}.hero{display:grid;grid-template-columns:1fr .88fr;gap:clamp(35px,6.2vw,95px);align-items:center;padding-top:63px;padding-bottom:52px}.issue{display:inline-flex;align-items:center;gap:10px;font:700 11px/1.35 var(--mono);letter-spacing:.075em;color:#3c482d}.issue span{background:var(--lime);border:1px solid #aab46b;padding:4px 8px}.hero h1{font-weight:880;letter-spacing:-.06em;font-size:clamp(43px,5.7vw,88px);line-height:1.08;margin:21px 0 19px}.hero h1 span{display:block;color:var(--olive);white-space:nowrap}.hero-desc{max-width:34em;font-size:16px;color:var(--sub);line-height:1.8}.hero-actions{margin-top:23px;display:flex;flex-wrap:wrap;gap:10px}.blueprint{border:1px solid #9da77a;background:#edf0d4;min-height:342px;box-shadow:5px 5px 0 #dce0bf;position:relative;isolation:isolate}.blueprint::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#586b3015 1px,transparent 1px),linear-gradient(90deg,#586b3015 1px,transparent 1px);background-size:19px 19px;z-index:-1;mask-image:linear-gradient(transparent 5%,#000 50%,transparent 98%)}.figure-head,.figure-foot{padding:10px 15px;display:flex;justify-content:space-between;align-items:center;gap:10px;font:700 10px/1.35 var(--mono);letter-spacing:.07em;color:#455333}.figure-head{border-bottom:1px solid #b6bf92}.figure-foot{border-top:1px solid #b6bf92}.figure-head span:last-child::before{content:"";display:inline-block;margin-right:6px;width:6px;height:6px;border-radius:50%;background:#678940}.blueprint svg{width:100%;height:auto;max-height:295px;padding:5px 12px}.blueprint svg text{font-family:var(--mono);fill:#293722}.blueprint svg .zh{font-family:var(--sans);font-weight:760}.chapter-index{border-top:1px solid var(--line);padding:25px 0 42px}.index-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:13px;gap:12px}.index-head h2{font-size:23px;letter-spacing:-.035em}.index-head span{font-size:11px;color:var(--muted)}.index-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.index-card{position:relative;text-decoration:none;border:1px solid var(--line);padding:16px 18px 18px;min-height:148px;display:block;transition:transform .15s,box-shadow .15s;background:var(--tone);color:var(--accent)}.index-card:hover{transform:translateY(-3px);box-shadow:0 3px 0 var(--accent)}.index-card[data-tool="claude"],.dossier[data-tool="claude"]{--tone:#f5e8dd;--accent:var(--claude)}.index-card[data-tool="codex"],.dossier[data-tool="codex"]{--tone:#e8eddf;--accent:var(--codex)}.index-card[data-tool="dsh"],.dossier[data-tool="dsh"]{--tone:#e8ecf6;--accent:var(--dsh)}.card-top{display:flex;align-items:center;gap:10px}.card-top svg{width:21px;height:21px;flex:none}.card-top .mono{font-size:11px;font-weight:740}.index-card h3{font-size:24px;color:var(--ink);letter-spacing:-.045em;margin-top:4px;line-height:1.2}.index-card p{color:var(--sub);font-size:13px;margin-top:7px;padding-right:10px}.index-card .jump{position:absolute;right:15px;top:13px;font:20px/1 var(--mono)}
+section.section{padding:67px 0 0}.section-head{margin-bottom:22px}.section-head h2{font-size:clamp(29px,4.3vw,51px);line-height:1.2;letter-spacing:-.055em;margin:6px 0 8px}.section-head p{max-width:720px;color:var(--sub)}.loop-section{border-top:1px solid var(--line)}.bench{border:1px solid #a3ad8c;background:var(--panel)}.bench-header{background:var(--deep);color:#f3f6e7;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px}.bench-header .mono{font-size:11px;color:#d6e29b}.bench-header p{font-size:13px}.bench-controls{display:flex;gap:8px;flex-wrap:wrap;padding:16px 18px;border-bottom:1px solid var(--line)}.tool-tab{border:1px solid var(--line);background:#f7f7ed;padding:6px 12px;font-size:13px;font-weight:750;min-height:36px}.tool-tab:hover,.tool-tab[aria-selected="true"]{background:#e8eecc;border-color:#748254;color:#26331e}.bench-grid{display:grid;grid-template-columns:minmax(190px,.37fr) minmax(0,1fr);min-height:257px}.stages{border-right:1px solid var(--line);padding:15px 13px;display:grid;gap:5px;align-content:start;background:#f2f4e5}.stage{display:flex;align-items:center;gap:11px;text-align:left;border:1px solid transparent;background:none;font-size:14px;font-weight:720;padding:6px 8px}.stage span{font:11px var(--mono);color:var(--olive)}.stage:hover,.stage[aria-current="step"]{background:#e5eccb;border-color:#aebd8a}.stage-info{padding:22px 25px;display:flex;flex-direction:column;justify-content:center;min-width:0}.stage-info h3{font-size:24px;letter-spacing:-.03em;line-height:1.32;margin:6px 0 9px}.stage-info p{color:var(--sub);max-width:67ch}.stage-info a{font-size:13px;margin-top:13px;width:fit-content;color:var(--olive);font-weight:760;text-underline-offset:3px}.bench-fallback{padding:14px 18px}.bench[hidden], [hidden]{display:none!important}
+.dossiers{display:grid;gap:23px}.dossier{border:1px solid var(--line);background:var(--panel)}.dossier-head{display:grid;grid-template-columns:1fr auto;align-items:center;gap:15px;padding:22px 25px;background:var(--tone);border-bottom:1px solid var(--line)}.dossier-head h3{font-size:clamp(26px,3.4vw,39px);line-height:1.16;letter-spacing:-.055em;margin-top:4px}.dossier-head .eyebrow,.dossier-head .tag{color:var(--accent)}.dossier-head p{color:var(--sub);margin-top:5px;font-size:14px}.dossier-inner{padding:22px 25px 26px;display:grid;grid-template-columns:1.25fr .85fr;gap:28px;align-items:start}.dossier h4{margin:0 0 8px;font-size:17px;line-height:1.4}.explain{display:grid;gap:13px}.explain p,.trade p{font-size:14px;color:var(--sub);line-height:1.75}.explain b,.trade b{color:var(--ink)}.source-note{font-size:11px;color:var(--muted);margin-top:6px}.flow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;list-style:none;margin:0 0 14px;padding:0;font-size:12px}.flow li{background:var(--tone);border:1px solid var(--line);padding:4px 8px;color:var(--ink);font-weight:720}.flow li+li::before{content:none}.flow .arr{background:none;border:0;padding:0;color:var(--accent)}.trade{border-left:3px solid var(--accent);padding-left:12px;margin-top:15px}.source-paths{list-style:none;padding:0;margin:0;display:grid;gap:5px}.source-paths a{display:flex;justify-content:space-between;align-items:center;gap:8px;text-decoration:none;background:#f4f4ec;border:1px solid #e0e3d6;padding:7px 9px;font-size:12px;font-weight:650;line-height:1.35;overflow-wrap:anywhere}.source-paths a:hover{border-color:var(--accent);color:var(--accent)}.source-paths a span{flex:none}.code-sample{margin:0 0 13px;background:#252e23;color:#eef4d8;border-radius:2px;font:12px/1.65 var(--mono);padding:11px 13px;white-space:pre-wrap;overflow-wrap:anywhere}.code-sample .comment{color:#b8c78b}.reading-title{margin-top:15px!important}.table-wrap{overflow-x:auto;border:1px solid var(--line);background:var(--panel)}table{border-collapse:collapse;width:100%;min-width:710px;font-size:14px;line-height:1.6}caption{text-align:left;padding:10px 15px;color:var(--sub);font-size:12px}th,td{padding:13px 15px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}thead th{background:var(--deep);color:#f1f4e5;min-width:168px}thead th:first-child{min-width:95px}tbody th{font-weight:760;background:#edf0df;white-space:nowrap}tbody td{width:28%;color:var(--sub)}tr:last-child th,tr:last-child td{border-bottom:0}.seams{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:17px}.seam{padding:15px;border:1px solid var(--line);background:#edf0df}.seam h3{font-size:16px;margin:3px 0 6px}.seam p{font-size:14px;color:var(--sub)}.source-groups{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.source-group{border-top:3px solid var(--olive);padding:12px 14px;background:var(--panel)}.source-group h3{font-size:17px;margin-bottom:6px}.source-group ul{margin:0;padding-left:18px}.source-group li{font-size:14px;margin:5px 0}.source-group a{text-underline-offset:3px}.method{padding:14px 16px;background:#e8ebd9;border:1px solid var(--line);margin:16px 0 65px;color:var(--sub);font-size:14px}.footer{border-top:1px solid var(--line);color:var(--muted)}.footer .wrap{display:flex;justify-content:space-between;gap:12px;padding-block:16px;font-size:12px}.footer a{text-underline-offset:3px}.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.share-dialog{color:var(--ink);background:var(--panel);border:1px solid var(--olive);max-width:calc(100% - 26px);padding:20px}.share-dialog::backdrop{background:#22291bbb}.share-dialog input{display:block;width:min(420px,72vw);padding:8px;font:13px var(--mono);margin:9px 0}.share-dialog p{font-size:14px}.share-dialog .secondary{margin-top:7px}
+@media(max-width:900px){.wrap{width:calc(100% - 48px)}.hero{gap:28px}.nav{gap:15px}.blueprint{min-height:0}.dossier-inner{gap:17px}.index-card{padding-inline:13px}.index-card h3{font-size:22px}}
+@media(max-width:680px){html{scroll-padding-top:68px}.wrap{width:calc(100% - 30px)}.head-inner{height:54px;gap:8px}.nav{display:none}.hero{grid-template-columns:1fr;padding:34px 0 26px;gap:23px}.hero h1{font-size:clamp(38px,10.5vw,62px);margin:13px 0 12px}.hero-desc{font-size:15px}.hero-actions{margin-top:15px}.blueprint{box-shadow:3px 3px 0 #dce0bf}.index-grid,.seams,.source-groups{grid-template-columns:1fr;gap:9px}.index-card{min-height:0;padding:10px 12px}.index-card h3{font-size:21px}.index-card p{margin-top:3px}.index-head span{display:none}.chapter-index{padding:17px 0 28px}section.section{padding-top:39px}.bench-grid{grid-template-columns:1fr;min-height:0}.bench-header{align-items:flex-start;flex-direction:column;gap:1px}.stages{border-right:0;border-bottom:1px solid var(--line);grid-template-columns:repeat(2,minmax(0,1fr));padding:9px}.stage-info{min-height:200px;padding:16px}.bench-controls{padding:9px;gap:5px}.tool-tab{padding:5px 7px;font-size:12px}.dossier-head,.dossier-inner{grid-template-columns:1fr;padding:15px}.dossier-head{gap:8px}.dossier-inner{gap:20px}.footer .wrap{flex-wrap:wrap}.method{margin-bottom:35px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+
+/* In-page reading notes */
+.reading-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;align-items:start}
+.reading-group{--reading-accent:var(--olive);--reading-tone:#e8eddf;min-width:0}
+.reading-group[data-topic="claude"]{--reading-accent:#90412c;--reading-tone:#f5e8dd}
+.reading-group[data-topic="dsh"]{--reading-accent:#405b9a;--reading-tone:#e8ecf6}
+.reading-group-head{border-top:3px solid var(--reading-accent);background:var(--reading-tone);padding:10px 13px;margin-bottom:8px}
+.reading-group-head h3{font-size:19px;line-height:1.35}
+.reading-group-head p{font-size:11px;color:var(--sub)}
+.reading-note{border:1px solid var(--line);background:var(--panel);margin-bottom:7px;scroll-margin-top:5px}
+.reading-note summary,.original-sources summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.reading-note summary::-webkit-details-marker,.original-sources summary::-webkit-details-marker{display:none}
+.reading-note summary{min-height:61px;padding:8px 11px;line-height:1.35}
+.reading-note summary strong,.reading-note summary small{display:block}
+.reading-note summary strong{font-size:14px}
+.reading-note summary small{font-size:11px;color:var(--sub);margin-top:3px}
+.reading-note summary:hover,.reading-note[open] summary{background:var(--reading-tone)}
+.reading-note summary::after,.original-sources summary::after{content:"+";font:700 18px var(--mono);color:var(--olive)}
+.reading-note[open] summary::after,.original-sources[open] summary::after{content:"−"}
+.reading-note:target{border-color:var(--reading-accent)}
+.reading-note .note-body{border-top:1px solid var(--line);padding:12px}
+.note-body{display:grid;gap:11px;color:var(--sub);font-size:14px;line-height:1.75;overflow-wrap:anywhere}
+.note-body p b{color:var(--ink);margin-right:.42em}
+.note-body .code-sample{margin:0}
+.note-provenance{border-top:1px solid var(--line);padding-top:8px;color:var(--muted);font-size:12px}
+.note-provenance a{display:inline-block;color:var(--olive);margin-left:8px;text-underline-offset:3px;font-weight:760}
+.note-launch{touch-action:manipulation}
+.stage-info .note-launch{display:inline-flex;align-items:center;min-height:34px;margin-top:9px}
+.original-sources{margin-top:20px;border:1px solid var(--line);background:var(--panel)}
+.original-sources summary{padding:11px 14px;font-weight:760;font-size:14px}
+.original-sources .source-groups{padding:4px 12px 12px}
+.origin-id{display:inline-block;min-width:32px;font:700 11px var(--mono);color:var(--olive)}
+.source-group li:target{background:var(--lime)}
+.reading-dialog{width:min(690px,calc(100% - 28px));max-height:min(78vh,720px);max-height:min(78dvh,720px);padding:0;border:1px solid var(--olive);background:var(--panel);color:var(--ink);overflow:auto}
+.reading-dialog::backdrop{background:#22291bbb}
+.reading-dialog-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;position:sticky;top:0;background:#edf0df;border-bottom:1px solid var(--line);padding:14px 19px;z-index:1}
+.reading-dialog-head h2{font-size:clamp(19px,4vw,26px);line-height:1.3;letter-spacing:-.035em;margin-top:2px}
+.reading-dialog-head form{margin:0;flex:none}
+.reading-dialog-head button{font-size:13px;min-height:36px;padding:0 9px}
+#reading-dialog-content{padding:16px 19px 21px}
+#reading-dialog-content .note-body{font-size:15px}
+@media(max-width:760px){.reading-grid{grid-template-columns:1fr;gap:15px}.reading-note summary{min-height:52px}}
+@media(max-width:480px){.reading-dialog-head{padding:12px}.reading-dialog-head h2{margin-top:4px}#reading-dialog-content{padding:12px}}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-head"><div class="wrap head-inner">
+<a class="brand" href="../posts/harness.html" aria-label="返回 ohMySite 的 Harness 文章"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="2" fill="#303c23"/><path d="M7 10h18M7 16h18M7 22h18M11 7v6m9 0v6m-7 0v6" stroke="#ecf0ab" stroke-width="1.4"/></svg><span>ohMySite<small>拆解系列</small></span></a>
+<nav class="nav" aria-label="主导航"><a href="#loop">执行链路</a><a href="#chapters">工具拆解</a><a href="#compare">架构对比</a><a href="#sources">站内资料</a></nav>
+<button class="share" id="share" type="button"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M7.5 12.5l5-5m-7.7 4l-1 1a2.6 2.6 0 003.7 3.7l3-3a2.6 2.6 0 000-3.7m4.7-1l1-1a2.6 2.6 0 00-3.7-3.7l-3 3a2.6 2.6 0 000 3.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>复制页面链接</span></button>
+</div></header>
+<main id="main" class="wrap">
+<p>单篇拆解：<a href="/anatomy/claude-code.html">Claude Code</a> · <a href="/anatomy/codex.html">Codex</a> · <a href="/anatomy/deepseek-harness.html">DeepSeek Harness</a></p>
+<section class="hero" aria-labelledby="hero-title">
+<div><p class="issue"><span>拆解系列 / 01</span> HARNESS ARCHITECTURE</p><h1 id="hero-title">拆解三种<span>Coding Agent</span></h1><p class="hero-desc">从一次代码修复出发，对照 Claude Code、Codex 和 DeepSeek Harness 如何调模型、执行工具、管理会话，以及它们把扩展边界放在哪里。</p><div class="hero-actions"><a class="primary" href="#loop">跟一遍执行链 <span aria-hidden="true">↓</span></a><a class="secondary" href="#compare">横向对比 <span aria-hidden="true">↘</span></a><a class="secondary" href="#sources">站内资料 <span aria-hidden="true">↓</span></a></div></div>
+<figure class="blueprint" style="margin:0"><figcaption class="figure-head"><span>FIG 01 / HARNESS ANATOMY</span><span>机制示意图</span></figcaption>
+<svg viewBox="0 0 470 250" role="img" aria-labelledby="fig-title fig-desc">
+<title id="fig-title">Coding Agent 的反馈回路</title><desc id="fig-desc">任务进入 Harness，Harness 组织模型请求，经过工具策略执行操作，再用结果更新会话并进入下一步。</desc>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0l8 4-8 4z" fill="#66784b"/></marker></defs>
+<g fill="none" stroke="#66784b" stroke-width="1.5" marker-end="url(#arrow)"><path d="M234 42v23"/><path d="M164 107H117"/><path d="M306 107h47"/><path d="M411 132v66H307"/><path d="M234 175v-25"/></g>
+<g stroke="#7d8e5f"><rect x="173" y="10" width="123" height="33" rx="2" fill="#f6f7e3"/><rect x="163" y="66" width="144" height="84" rx="2" fill="#303c23"/><rect x="15" y="82" width="102" height="50" rx="2" fill="#f6f7e3"/><rect x="354" y="82" width="102" height="50" rx="2" fill="#f6f7e3"/><rect x="163" y="175" width="144" height="49" rx="2" fill="#e2e9ba"/></g>
+<g text-anchor="middle"><text class="zh" x="235" y="31" font-size="13">用户任务</text><text x="235" y="94" font-size="12" style="fill:#e7efaa;letter-spacing:.07em">CONTROL LOOP</text><text x="235" y="123" font-size="23" font-weight="800" style="fill:#f5f8df">Harness</text><text class="zh" x="66" y="102" font-size="13">模型采样</text><text x="66" y="119" font-size="10">LLM</text><text class="zh" x="405" y="102" font-size="13">工具执行</text><text x="405" y="119" font-size="10">TOOLS</text><text class="zh" x="235" y="195" font-size="13">会话状态</text><text x="235" y="213" font-size="10">SESSION STATE</text><text class="zh" x="368" y="189" font-size="10">工具结果</text></g>
+</svg><div class="figure-foot"><span>MODEL · TOOL · STATE</span><span>01 / 控制循环</span></div></figure>
+</section>
+<section class="chapter-index" aria-labelledby="index-title"><div class="index-head"><h2 id="index-title">三个工具，三个架构切面</h2><span class="mono">CHAPTER INDEX / 01—03</span></div>
+<div class="index-grid">
+<a class="index-card" data-tool="claude" href="#claude"><div class="card-top"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2v20M2 12h20M5 5l14 14M5 19L19 5" stroke="currentColor" stroke-width="1.5"/></svg><span class="mono">01 / 行为与契约</span></div><h3>Claude Code</h3><p>权限、Hooks 与子代理如何介入运行。</p><span class="jump" aria-hidden="true">↗</span></a>
+<a class="index-card" data-tool="codex" href="#codex"><div class="card-top"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M6 9l3 3-3 3m6 0h5" stroke="currentColor" stroke-width="1.5"/></svg><span class="mono">02 / 公开源码</span></div><h3>Codex</h3><p>Rust 执行内核与 App Server 协议。</p><span class="jump" aria-hidden="true">↗</span></a>
+<a class="index-card" data-tool="dsh" href="#dsh"><div class="card-top"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5ZM2 12l10 5 10-5M2 17l10 5 10-5" stroke="currentColor" stroke-width="1.5"/></svg><span class="mono">03 / 公开源码</span></div><h3>DeepSeek Harness</h3><p>Cordis 插件组合与事件溯源。</p><span class="jump" aria-hidden="true">↗</span></a>
+</div></section>
+<section id="loop" class="section loop-section" aria-labelledby="loop-title"><header class="section-head"><p class="eyebrow">01 / TRACE A TURN</p><h2 id="loop-title">同一任务，三条执行链</h2><p>用一个虚构的修复任务走一遍 Harness。切换工具或阶段，观察模型、权限、工具结果和会话状态如何交接。</p></header>
+<div class="bench"><div class="bench-header"><span class="mono">CASE 01 / 回归测试</span><p>修复空配置导致的崩溃，补测试，再运行相关测试。</p></div>
+<div class="bench-controls" role="tablist" aria-label="选择工具"><button type="button" class="tool-tab" role="tab" id="tab-claude" data-tool="claude" aria-controls="bench-panel" aria-selected="false" tabindex="-1">Claude Code</button><button type="button" class="tool-tab" role="tab" id="tab-codex" data-tool="codex" aria-controls="bench-panel" aria-selected="true">Codex</button><button type="button" class="tool-tab" role="tab" id="tab-dsh" data-tool="dsh" aria-controls="bench-panel" aria-selected="false" tabindex="-1">DeepSeek Harness</button></div>
+<div class="bench-grid" id="bench-panel" role="tabpanel" aria-labelledby="tab-codex">
+<div class="stages" role="group" aria-label="执行阶段"><button type="button" class="stage" data-step="0" aria-current="step"><span>01</span> 接收任务</button><button type="button" class="stage" data-step="1"><span>02</span> 组装上下文</button><button type="button" class="stage" data-step="2"><span>03</span> 执行工具</button><button type="button" class="stage" data-step="3"><span>04</span> 回灌测试结果</button><button type="button" class="stage" data-step="4"><span>05</span> 收尾与恢复</button></div>
+<div class="stage-info" aria-live="polite"><span class="eyebrow" id="stage-label">CODEX / STEP 01</span><h3 id="stage-title">把请求绑定到线程与轮次</h3><p id="stage-text">在 App Server 接入方式下，客户端通过 <code>turn/start</code> 把任务交给已有线程，运行时为它建立一个 turn。客户端以线程 ID 和轮次 ID 关联后续事件。</p><a id="stage-link" class="note-launch" href="#note-codex-protocol" aria-haspopup="dialog">站内读 App Server 协议 ＋</a></div>
+</div><noscript><p class="bench-fallback">启用 JavaScript 可切换执行阶段。三个工具的完整拆解见下文。</p></noscript></div></section>
+<section id="chapters" class="section" aria-labelledby="chapters-title"><header class="section-head"><p class="eyebrow">02 / IMPLEMENTATION NOTES</p><h2 id="chapters-title">走进核心实现</h2><p>每章都回答四个问题。谁驱动循环，谁控制执行，历史怎样变成上下文，以及什么边界适合扩展。</p></header>
+<div class="dossiers">
+<article class="dossier" id="claude" data-tool="claude"><header class="dossier-head"><div><p class="eyebrow">CHAPTER 01 / CLAUDE CODE</p><h3>用生命周期接口治理执行</h3><p>Anthropic · Hooks、权限、子代理与 Agent SDK</p></div><span class="tag">官方文档与 SDK 契约</span></header>
+<div class="dossier-inner"><div><ol class="flow" aria-label="Claude Code 可观察执行链"><li>收集信息</li><li class="arr" aria-hidden="true">→</li><li>调用工具</li><li class="arr" aria-hidden="true">→</li><li>检查结果</li><li class="arr" aria-hidden="true">↺</li><li>必要时再行动</li></ol>
+<div class="explain"><p><b>循环。</b> 官方把行为概括为收集上下文、行动、验证，三个阶段可以交错。读代码、编辑和执行测试都发生在工具调用边界。Agent SDK 把运行消息暴露给集成方，可用来观察这些行为。</p><p><b>执行。</b> <code>PreToolUse</code> 在工具参数形成后有机会拦截。命中的拒绝规则仍会生效。<code>PostToolUse</code> 可处理已经成功执行的调用，失败有对应的 <code>PostToolUseFailure</code>。Bash 沙箱则约束进程可以访问的文件系统和网络，控制点和权限判定不同。</p><p><b>状态。</b> <code>CLAUDE.md</code> 为模型提供项目指令。会话能恢复，长对话可压缩，子代理有自己的上下文窗口。文件 checkpoint 用于回退受跟踪的文件变更。只由 Bash 写入且未被编辑工具跟踪的文件不在覆盖范围内。</p><p><b>扩展。</b> MCP 提供外部工具，Skills 提供可加载的工作说明，Hooks 在明确事件上执行规则，自定义子代理单独配置提示、工具和权限。它们分别影响能力、提示、治理和任务委派。</p></div>
+<div class="trade"><h4>设计取舍</h4><p>适合在现有工作流中插入团队规则，或通过 SDK 嵌入现成 Agent。内部队列、重试实现和提示组装器的结构无法从官方公开仓库确认，下面用外部契约表达可验证的边界。</p></div></div>
+<aside><h4>一次 Edit 的可观察边界</h4><pre class="code-sample"><span class="comment"># 行为示意，非源码</span>
+模型生成 Edit 参数
+  → PreToolUse 与权限判定
+  → 执行 Edit
+  → 成功或失败对应的 Hook</pre><h4 class="reading-title">站内阅读</h4><ul class="source-paths">
+<li><a class="note-launch" href="#note-claude-loop" aria-haspopup="dialog">一次任务怎样推进 <span aria-hidden="true">＋</span></a></li>
+<li><a class="note-launch" href="#note-claude-permissions" aria-haspopup="dialog">权限判定与 Bash 沙箱 <span aria-hidden="true">＋</span></a></li>
+<li><a class="note-launch" href="#note-claude-hooks" aria-haspopup="dialog">从 PreToolUse 到工具结果 <span aria-hidden="true">＋</span></a></li>
+<li><a class="note-launch" href="#note-claude-state" aria-haspopup="dialog">上下文、会话与文件检查点 <span aria-hidden="true">＋</span></a></li>
+<li><a class="note-launch" href="#note-claude-sdk" aria-haspopup="dialog">Agent SDK 与子代理 <span aria-hidden="true">＋</span></a></li>
+</ul></aside></div></article>
+<article class="dossier" id="codex" data-tool="codex"><header class="dossier-head"><div><p class="eyebrow">CHAPTER 02 / CODEX</p><h3>把执行内核和客户端协议分开</h3><p>OpenAI · Rust workspace、工具路由与双向 JSON-RPC</p></div><span class="tag">公开源码 / main</span></header>
+<div class="dossier-inner"><div><ol class="flow" aria-label="Codex 执行链"><li>Thread / Turn</li><li class="arr" aria-hidden="true">→</li><li>采样模型</li><li class="arr" aria-hidden="true">→</li><li>路由和执行</li><li class="arr" aria-hidden="true">→</li><li>记录结果</li><li class="arr" aria-hidden="true">↺</li></ol>
+<div class="explain"><p><b>循环。</b> 从 <code>session/turn.rs</code> 的 <code>run_turn</code> 进入。它接收轮次输入，取出当前历史并调用 <code>run_sampling_request</code>。采样返回 <code>needs_follow_up</code> 等状态，循环据此决定继续采样或进入收尾。一次用户 turn 可以产生多次模型请求。</p><p><b>执行。</b> <code>ToolRouter</code> 解析模型响应里的工具调用并找到注册项。并发由工具能力和运行时控制。受管执行路径经 <code>ToolOrchestrator</code> 协调审批和沙箱尝试。工具结果用对应的调用 ID 回到模型上下文，普通工具错误可作为结果返回，致命错误则可能结束执行。</p><p><b>状态。</b> 当前可提交给模型的历史由 Session 管理。运行时能在采样前或轮次过程中触发压缩。<code>compact.rs</code> 是压缩入口之一。<code>rollout/src/recorder.rs</code> 写本地 JSONL，为会话续跑或事后检查提供记录。</p><p><b>扩展。</b> App Server 以 Thread、Turn、Item 组织客户端交互。客户端发起轮次、订阅流式事件，并可处理服务端反向发出的审批请求。MCP、Skills 和客户端动态工具则扩展 Agent 的能力。</p></div>
+<div class="trade"><h4>设计取舍</h4><p>执行规则和历史由同一个内核管理，多端接入可以复用它。协议层要承担状态同步、取消与审批交互的复杂度。深入改动核心循环仍要理解 Rust 内部的 Session、Turn 和工具运行时。</p></div></div>
+<aside><h4>用四个概念读一轮</h4><pre class="code-sample"><span class="comment">// 简化伪代码，省略错误和收尾分支</span>
+loop {
+  history = session.clone_history();
+  outcome = run_sampling_request(history);
+  if !outcome.needs_follow_up { break; }
+}</pre><h4 class="reading-title">站内阅读</h4><ul class="source-paths">
+<li><a class="note-launch" href="#note-codex-turn" aria-haspopup="dialog">run_turn 与模型采样 <span aria-hidden="true">＋</span></a></li>
+<li><a class="note-launch" href="#note-codex-tools" aria-haspopup="dialog">ToolRouter、调度与审批 <span aria-hidden="true">＋</span></a></li>
+<li><a class="note-launch" href="#note-codex-feedback" aria-haspopup="dialog">工具输出与调用 ID <span aria-hidden="true">＋</span></a></li>
+<li><a class="note-launch" href="#note-codex-state" aria-haspopup="dialog">上下文压缩与本地 Rollout <span aria-hidden="true">＋</span></a></li>
+<li><a class="note-launch" href="#note-codex-protocol" aria-haspopup="dialog">App Server 的 Thread、Turn、Item <span aria-hidden="true">＋</span></a></li>
+</ul></aside></div></article>
+<article class="dossier" id="dsh" data-tool="dsh"><header class="dossier-head"><div><p class="eyebrow">CHAPTER 03 / DEEPSEEK HARNESS</p><h3>把循环本身也做成插件</h3><p>DeepSeek · TypeScript、Cordis 服务与事件溯源</p></div><span class="tag">公开源码 / master</span></header>
+<div class="dossier-inner"><div><ol class="flow" aria-label="DeepSeek Harness 执行链"><li>Agent 收件队列</li><li class="arr" aria-hidden="true">→</li><li>驱动 Turn / Step</li><li class="arr" aria-hidden="true">→</li><li>模型与工具</li><li class="arr" aria-hidden="true">→</li><li>追加事件</li><li class="arr" aria-hidden="true">↺</li></ol>
+<div class="explain"><p><b>循环。</b> <code>agent</code> 定义公开句柄和注册表，<code>agent-loop</code> 提供默认工厂与驱动。<code>agent.ts</code> 的 <code>turn()</code> 记录 <code>turn/start</code>，进入逐步决策。每一步组装系统提示、派生历史和可见工具，再调用 LLM 适配层。</p><p><b>执行。</b> <code>ctx.tools</code> 提供按作用域解析的工具注册和执行入口。<code>tool-calls.ts</code> 依据工具的并发模式调度，按模型输出顺序归集结果。取消或调度失败时，驱动需关闭这一步并给已知调用留下可继续处理的记录。</p><p><b>状态。</b> <code>SessionEvent</code> 是只追加的记录，模型历史是它的投影。压缩插件追加摘要与替换操作，旧事件留在日志中，活跃上下文读压缩后的投影。<code>session</code> 本身管理内存中的会话，跨进程恢复依赖挂载持久化后端。</p><p><b>扩展。</b> Cordis 把模型适配、会话、工具和默认循环装配成服务。消费方依赖 <code>ctx.agents</code> 等契约。默认产品装配可从 <code>dsh-base</code> 读起。<code>session/*</code> 用于持久事实，<code>agent/*</code> 则暴露运行中的拦截点。</p></div>
+<div class="trade"><h4>设计取舍</h4><p>同一套契约可组合出不同运行形态，也能换掉工具执行、压缩或循环实现。二次开发的复杂度转移到插件依赖、作用域、加载卸载、事件兼容与具体装配版本。</p></div></div>
+<aside><h4>历史是日志的投影</h4><pre class="code-sample"><span class="comment">// 数据关系示意，非 SDK 调用示例</span>
+SessionEvent 日志 ──→ 会话投影
+                       ↓
+系统提示 + 工具结构 ─→ 模型请求
+                       ↓
+模型消息 / 工具结果 ─→ 追加事件</pre><h4 class="reading-title">站内阅读</h4><ul class="source-paths">
+<li><a class="note-launch" href="#note-dsh-driver" aria-haspopup="dialog">默认驱动如何推进 Turn 和 Step <span aria-hidden="true">＋</span></a></li>
+<li><a class="note-launch" href="#note-dsh-composition" aria-haspopup="dialog">Cordis 装配与作用域 <span aria-hidden="true">＋</span></a></li>
+<li><a class="note-launch" href="#note-dsh-tools" aria-haspopup="dialog">Scoped Tool Registry 和并发调度 <span aria-hidden="true">＋</span></a></li>
+<li><a class="note-launch" href="#note-dsh-session" aria-haspopup="dialog">SessionEvent、投影与持久化 <span aria-hidden="true">＋</span></a></li>
+<li><a class="note-launch" href="#note-dsh-compaction" aria-haspopup="dialog">压缩如何替换投影 <span aria-hidden="true">＋</span></a></li>
+</ul></aside></div></article>
+</div></section>
+<section id="compare" class="section" aria-labelledby="compare-title"><header class="section-head"><p class="eyebrow">03 / SIDE BY SIDE</p><h2 id="compare-title">同样的循环，不同的边界</h2><p>横向对照各工具对客户端、执行策略和会话数据的建模方式。设计取舍是本文基于公开材料作出的归纳。</p></header>
+<div class="table-wrap" tabindex="0" role="region" aria-label="架构对比表，可横向滚动"><table><caption>比较对象为各工具公开的本地 Harness 或集成接口。</caption><thead><tr><th scope="col">观察维度</th><th scope="col">Claude Code</th><th scope="col">Codex</th><th scope="col">DeepSeek Harness</th></tr></thead><tbody>
+<tr><th scope="row">证据范围</th><td>官方文档、公开仓库内容与 SDK 契约</td><td>Rust 源码、协议和官方工程文章</td><td>TypeScript 源码和包级架构文档</td></tr>
+<tr><th scope="row">循环控制</th><td>成品 Harness；观察收集、行动和验证行为</td><td><code>run_turn</code> 管理轮次和采样推进</td><td><code>agent</code> 定义契约，<code>agent-loop</code> 提供默认驱动</td></tr>
+<tr><th scope="row">执行治理</th><td>权限规则、工具 Hooks、可配置沙箱</td><td>ToolRouter 路由；适用路径由 Orchestrator 协调沙箱与审批</td><td>作用域内工具注册、执行器与策略插件</td></tr>
+<tr><th scope="row">会话与上下文</th><td>会话恢复、对话压缩、项目指令；文件 checkpoint 单独处理</td><td>Session 维护活跃历史；rollout 记录会话，compaction 管理预算</td><td>事件日志提供事实，模型视图由投影生成；持久化与压缩由插件接入</td></tr>
+<tr><th scope="row">主要扩展点</th><td>Hooks、Skills、MCP、子代理与 SDK</td><td>App Server 多端协议、动态工具、MCP、Skills</td><td>Cordis 插件、<code>ctx</code> 服务、作用域和事件</td></tr>
+<tr><th scope="row">主要代价</th><td>深层定制受限于产品公开契约</td><td>客户端需处理双向协议、事件顺序与中断</td><td>组合自由度带来依赖、装配和版本管理成本</td></tr>
+</tbody></table></div>
+<div class="seams"><article class="seam"><span class="eyebrow">01 / GOVERNANCE</span><h3>团队规则放到工具边界</h3><p>从 Claude Code 看权限与 Hooks 的分工。规则在工具执行时判定，模型提示仍负责表达任务意图。</p></article><article class="seam"><span class="eyebrow">02 / PROTOCOL</span><h3>多端围绕轮次和事件协作</h3><p>从 Codex 看 Thread、Turn、Item。把审批和取消建模为协议交互，让客户端和执行内核各自演进。</p></article><article class="seam"><span class="eyebrow">03 / STATE</span><h3>把事实和模型视图分开</h3><p>从 DSH 看事件日志、活跃上下文与压缩投影。回放所需的数据和本次请求所需的数据可以分别演进。</p></article></div>
+</section>
+<section id="sources" class="section" aria-labelledby="sources-title">
+<header class="section-head"><p class="eyebrow">04 / READING NOTES</p><h2 id="sources-title">站内阅读资料</h2><p>展开主题即可读到机制、关键字段和源码位置。阅读卡用中文整理官方文档和源码，示例用于说明数据流。</p></header>
+<div class="reading-grid">
+<article class="reading-group" data-topic="claude" data-name="Claude Code">
+<header class="reading-group-head"><h3>Claude Code</h3><p>官方文档与 SDK</p></header>
+<details class="reading-note" id="note-claude-loop">
+<summary><span><strong>一次任务怎样推进</strong><small>从搜索文件到验证修改</small></span></summary>
+<div class="note-body">
+<p><b>执行链。</b>一条修复请求通常会触发搜索、读文件、编辑和测试。测试失败会补充新的观察，Claude 可以据此回到搜索或修改阶段。文档用收集信息、行动、验证来描述这类可反复交错的行为。</p>
+<p><b>上下文。</b>项目规则、被读到的文件和命令输出都可能占用窗口。Skills 的完整内容按需加载，文件系统也通过需要时的工具操作逐步进入模型视野。</p>
+<p><b>架构边界。</b>从 SDK 或 Hooks 可观察工具调用和结果。官方公开仓库没有提供可逐行核对的核心循环，这里按产品行为描述。</p>
+<p class="note-provenance">原文索引 <a href="#origin-a1" aria-label="原文 A1 Claude Code 的工作方式">A1</a> <a href="#origin-a9" aria-label="原文 A9 官方公开仓库">A9</a></p>
+</div></details>
+<details class="reading-note" id="note-claude-permissions">
+<summary><span><strong>权限判定与 Bash 沙箱</strong><small>一层决定能否启动，一层约束进程能力</small></span></summary>
+<div class="note-body">
+<p><b>规则优先级。</b>匹配到多个权限规则时，判定顺序是 <code>deny → ask → allow</code>。较具体的允许规则也会受到已经匹配的拒绝规则约束。<code>CLAUDE.md</code> 可以提示模型避开某些操作，实际权限由运行时判定。</p>
+<p><b>沙箱边界。</b>启用 Bash 沙箱时，文件系统和网络边界由沙箱配置约束。一次 Bash 调用获得工具权限之后，仍受该进程环境的限制。</p>
+<p><b>实战读法。</b>遇到权限提示先看工具规则和模式。命令已经启动但访问目标失败，再核对沙箱路径、网络和命令退出信息。</p>
+<p class="note-provenance">原文索引 <a href="#origin-a3" aria-label="原文 A3 权限规则与模式">A3</a> <a href="#origin-a4" aria-label="原文 A4 Bash 沙箱">A4</a></p>
+</div></details>
+<details class="reading-note" id="note-claude-hooks">
+<summary><span><strong>从 PreToolUse 到工具结果</strong><small>用事件和调用 ID 对上前后边界</small></span></summary>
+<div class="note-body">
+<p><b>调用前。</b><code>PreToolUse</code> 收到工具名、工具输入与 <code>tool_use_id</code>，可检查实际参数并返回决策。命中的拒绝与询问规则仍会参与权限判定。</p>
+<p><b>调用后。</b>成功执行对应 <code>PostToolUse</code>，工具执行失败有 <code>PostToolUseFailure</code>。脚本或测试的业务结果还需要从工具输出判断。</p>
+<p><b>覆盖边界。</b>Hook 只会在对应事件发生时运行。按默认行为直接插入的 <code>@文件</code> 内容没有经过 <code>Read</code> 工具调用，因此该场景不会触发匹配 <code>Read</code> 的 <code>PreToolUse</code>。</p>
+<p class="note-provenance">原文索引 <a href="#origin-a2" aria-label="原文 A2 Hooks 事件与返回值">A2</a> <a href="#origin-a3" aria-label="原文 A3 权限规则与模式">A3</a></p>
+</div></details>
+<details class="reading-note" id="note-claude-state">
+<summary><span><strong>上下文、会话与文件检查点</strong><small>区分压缩对话和回退文件</small></span></summary>
+<div class="note-body">
+<p><b>上下文。</b>对话历史、项目指令和工具输出一起占用上下文预算。长会话会压缩，持久项目规则可以写入 <code>CLAUDE.md</code>，并用 <code>/context</code> 检查当前用量。</p>
+<p><b>会话与回退。</b>恢复会话用于继续对话，<code>/rewind</code> 可回退受跟踪的文件变更。只由 Bash 改动且尚未被编辑工具跟踪的文件不在覆盖范围内。文件一旦已被编辑工具跟踪，后续 Bash 对该文件的修改也可回退。</p>
+<p><b>工程含义。</b>模型可用的上下文与工作区可恢复的状态是两个视图。排查时分别查看当前对话、文件检查点和 Git diff。</p>
+<p class="note-provenance">原文索引 <a href="#origin-a1" aria-label="原文 A1 Claude Code 的工作方式">A1</a> <a href="#origin-a5" aria-label="原文 A5 项目指令与记忆">A5</a> <a href="#origin-a6" aria-label="原文 A6 文件检查点与回退">A6</a></p>
+</div></details>
+<details class="reading-note" id="note-claude-sdk">
+<summary><span><strong>Agent SDK 与子代理</strong><small>嵌入执行能力和隔离探索任务</small></span></summary>
+<div class="note-body">
+<p><b>SDK 接入。</b>SDK 可在应用中发起 Agent 查询并消费流式运行消息。集成方可以记录工具活动和最终结果，并按应用需要配置工具与权限。</p>
+<p><b>委派边界。</b>子代理可以有独立上下文窗口和定制提示、工具及权限。把长日志分析或代码调查交给子代理，主会话可根据返回的调查结果继续执行。</p>
+<p><b>选择接口。</b>把确定性校验放到 Hook，把任务说明组织成 Skill，把外部能力接到 MCP，把相对独立的探索放到子代理。</p>
+<p class="note-provenance">原文索引 <a href="#origin-a1" aria-label="原文 A1 Claude Code 的工作方式">A1</a> <a href="#origin-a7" aria-label="原文 A7 子代理">A7</a> <a href="#origin-a8" aria-label="原文 A8 Agent SDK 概览">A8</a></p>
+</div></details>
+</article>
+<article class="reading-group" data-topic="codex" data-name="Codex">
+<header class="reading-group-head"><h3>Codex</h3><p>官方工程文章与 Rust 源码</p></header>
+<details class="reading-note" id="note-codex-turn">
+<summary><span><strong>run_turn 与模型采样</strong><small>一次用户轮次如何产生多次请求</small></span></summary>
+<div class="note-body">
+<p><b>源码落点。</b>从 <code>core/src/session/turn.rs</code> 读 <code>run_turn</code>。搜索 <code>clone_history</code> 和 <code>run_sampling_request</code>，可以跟到 Session 历史怎样进入采样。</p>
+<p><b>循环推进。</b>处理模型响应和可能的工具执行后，运行时检查 <code>needs_follow_up</code> 等结果，再决定推进采样或收尾。输入注入、取消与压缩也有各自分支。</p>
+<pre class="code-sample">简化调用关系
+run_turn
+  → clone_history → run_sampling_request
+  → 检查后续工作 → 继续采样或收尾</pre>
+<p class="note-provenance">原文索引 <a href="#origin-b1" aria-label="原文 B1 Agent Loop 工程文章">B1</a> <a href="#origin-b2" aria-label="原文 B2 core/src/session/turn.rs">B2</a></p>
+</div></details>
+<details class="reading-note" id="note-codex-tools">
+<summary><span><strong>ToolRouter、调度与审批</strong><small>从模型调用走到实际执行</small></span></summary>
+<div class="note-body">
+<p><b>路由。</b><code>router.rs</code> 把模型响应里的工具请求解析成内部调用，保留工具名、调用 ID 与参数，并查找注册项。</p>
+<p><b>调度与治理。</b><code>parallel.rs</code> 用工具声明的并行能力参与调度。需要受管执行时，<code>orchestrator.rs</code> 连接执行策略、审批和沙箱尝试。客户端参与交互式审批时，可收到 App Server 的审批请求。</p>
+<p><b>故障定位。</b>先找出失败发生在路由、策略判定还是已启动的工具。一个测试命令以非零状态退出，属于已经执行后的结果。</p>
+<p class="note-provenance">原文索引 <a href="#origin-b3" aria-label="原文 B3 core/src/tools/router.rs">B3</a> <a href="#origin-b4" aria-label="原文 B4 core/src/tools/orchestrator.rs">B4</a> <a href="#origin-b5" aria-label="原文 B5 core/src/tools/parallel.rs">B5</a> <a href="#origin-b8" aria-label="原文 B8 App Server 协议">B8</a></p>
+</div></details>
+<details class="reading-note" id="note-codex-feedback">
+<summary><span><strong>工具输出与调用 ID</strong><small>把并行结果和原请求对齐</small></span></summary>
+<div class="note-body">
+<p><b>配对键。</b>函数工具的调用和对应输出共享 <code>call_id</code>。客户端可展示输出摘要，模型后续需要的观察则随工具输出进入下一次请求。</p>
+<p><b>错误边界。</b><code>parallel.rs</code> 有将普通调用错误转为失败响应的分支，也有上抛致命错误的分支。因此测试失败、工具失败和 turn 失败是不同层次的状态。</p>
+<pre class="code-sample">字段示意
+function_call        call_id = call_test
+function_call_output call_id = call_test
+                     output = 测试退出码与摘要</pre>
+<p class="note-provenance">原文索引 <a href="#origin-b1" aria-label="原文 B1 Agent Loop 工程文章">B1</a> <a href="#origin-b5" aria-label="原文 B5 core/src/tools/parallel.rs">B5</a></p>
+</div></details>
+<details class="reading-note" id="note-codex-state">
+<summary><span><strong>上下文压缩与本地 Rollout</strong><small>分清当前模型历史和恢复记录</small></span></summary>
+<div class="note-body">
+<p><b>当前请求。</b>Session 持有可参与采样的历史。遇到上下文预算压力时，轮次逻辑可以在采样前或执行中触发压缩。<code>compact.rs</code> 是追踪压缩流程的源码入口之一。</p>
+<p><b>持久记录。</b><code>rollout/src/recorder.rs</code> 持久化本地会话记录。JSONL 可用来恢复或回看线程，模型实际收到哪些上下文还要看当前历史、压缩和请求构建结果。</p>
+<p><b>阅读顺序。</b>先看 <code>turn.rs</code> 何时发起压缩，再看 <code>compact.rs</code> 怎样生成或安装压缩结果，最后看 recorder 保存的记录。</p>
+<p class="note-provenance">原文索引 <a href="#origin-b2" aria-label="原文 B2 core/src/session/turn.rs">B2</a> <a href="#origin-b6" aria-label="原文 B6 core/src/compact.rs">B6</a> <a href="#origin-b7" aria-label="原文 B7 rollout/src/recorder.rs">B7</a></p>
+</div></details>
+<details class="reading-note" id="note-codex-protocol">
+<summary><span><strong>App Server 的 Thread、Turn、Item</strong><small>客户端怎样启动、显示和控制执行</small></span></summary>
+<div class="note-body">
+<p><b>层次。</b>Thread 是可持续的会话。Turn 是一轮工作。Item 是轮次里可向客户端展示的单元，例如消息、命令执行或文件变更。</p>
+<p><b>交互。</b>双向 JSON-RPC 支持客户端请求、服务端通知和需要客户端回复的审批请求。界面可用 ID 把消息增量、命令状态和审批关联到对应轮次。</p>
+<pre class="code-sample">简化交互顺序
+客户端 → thread/start 或 thread/resume
+客户端 → turn/start
+服务端 → item/started … item/completed
+服务端 → turn/completed</pre>
+<p class="note-provenance">原文索引 <a href="#origin-b8" aria-label="原文 B8 App Server 协议">B8</a> <a href="#origin-b9" aria-label="原文 B9 App Server 工程文章">B9</a></p>
+</div></details>
+</article>
+<article class="reading-group" data-topic="dsh" data-name="DeepSeek Harness">
+<header class="reading-group-head"><h3>DeepSeek Harness</h3><p>官方架构文档与 TypeScript 源码</p></header>
+<details class="reading-note" id="note-dsh-driver">
+<summary><span><strong>默认驱动如何推进 Turn 和 Step</strong><small>公开 Agent 契约与默认实现分开</small></span></summary>
+<div class="note-body">
+<p><b>服务分工。</b><code>core/agent</code> 定义公开 Agent 句柄与注册表。<code>core/agent-loop</code> 提供默认驱动。插件面向公开 Agent 契约，默认驱动可以由装配替换。</p>
+<p><b>源码落点。</b>从 <code>agent.ts</code> 的 <code>turn()</code> 读起，顺着 <code>turn/start</code> 和下一步决策看怎样接收待处理输入。每步准备历史、提示、工具定义，再消费模型流并处理结果。</p>
+<p><b>扩展位置。</b>需要在采样前调整行为时，先检查公开事件和拦截点，再判断是否需要改默认驱动。</p>
+<p class="note-provenance">原文索引 <a href="#origin-c2" aria-label="原文 C2 Core 子系统与 Agent 契约">C2</a> <a href="#origin-c3" aria-label="原文 C3 core/agent-loop/src/agent.ts">C3</a></p>
+</div></details>
+<details class="reading-note" id="note-dsh-composition">
+<summary><span><strong>Cordis 装配与作用域</strong><small>能力从哪些 ctx 服务接进来</small></span></summary>
+<div class="note-body">
+<p><b>装配。</b><code>dsh-base</code> 提供默认产品组合。<code>ctx.agents</code> 提供公开 Agent 服务，<code>ctx.sessions</code> 管理会话，<code>ctx.systemPrompt</code> 与 <code>ctx.tools</code> 分别负责提示组装和工具注册。</p>
+<p><b>作用域。</b>插件注册和工具解析可以限定在相应作用域。阅读插件时同时找它依赖的服务、挂载位置和事件监听者，才能判断它影响哪些 Agent。</p>
+<p><b>事件分工。</b>会话事件适合记录可重放的事实。<code>agent/*</code> 事件让插件介入运行中的步骤与决策。</p>
+<p class="note-provenance">原文索引 <a href="#origin-c1" aria-label="原文 C1 Cordis 架构与事件分层">C1</a> <a href="#origin-c2" aria-label="原文 C2 Core 子系统与 Agent 契约">C2</a> <a href="#origin-c10" aria-label="原文 C10 官方源码仓库">C10</a></p>
+</div></details>
+<details class="reading-note" id="note-dsh-tools">
+<summary><span><strong>Scoped Tool Registry 和并发调度</strong><small>区分工具可见、执行和结果归集</small></span></summary>
+<div class="note-body">
+<p><b>工具入口。</b><code>ctx.tools</code> 管理按作用域可见的工具。注册描述告诉模型可以调用什么，工具执行入口再处理调用参数、运行时状态和挂载的策略。</p>
+<p><b>执行顺序。</b><code>tool-calls.ts</code> 根据工具声明的并发模式调度。并行任务的完成顺序可能不同，结果按模型调用顺序归集，再进入会话。</p>
+<p><b>故障边界。</b>工具是否出现在模型定义里、是否已获准执行、结果是否已记入会话，是三个适合分别观察的节点。</p>
+<p class="note-provenance">原文索引 <a href="#origin-c4" aria-label="原文 C4 core/agent-loop/src/tool-calls.ts">C4</a> <a href="#origin-c5" aria-label="原文 C5 core/tools/src/index.ts">C5</a> <a href="#origin-c6" aria-label="原文 C6 工具管线与执行器">C6</a></p>
+</div></details>
+<details class="reading-note" id="note-dsh-session">
+<summary><span><strong>SessionEvent、投影与持久化</strong><small>从追加记录得到模型会话视图</small></span></summary>
+<div class="note-body">
+<p><b>事实与视图。</b>Session 以只追加的 <code>SessionEvent</code> 记录交互。模型历史和界面等消费者可从记录派生各自需要的视图。</p>
+<p><b>恢复边界。</b>Session 服务先管理内存中的实例。跨进程重载需要持久化插件。需要等待已配置的后端写入时，可以追踪 <code>ctx.sessions.flush(session)</code> 的持久化检查点。</p>
+<pre class="code-sample">数据流示意
+SessionEvent 序列
+  ├─ 模型历史投影 → 下一次请求
+  └─ 持久化插件 → 写入与恢复</pre>
+<p class="note-provenance">原文索引 <a href="#origin-c7" aria-label="原文 C7 core/session/src/types.ts">C7</a> <a href="#origin-c8" aria-label="原文 C8 Session 投影、重放与持久化">C8</a></p>
+</div></details>
+<details class="reading-note" id="note-dsh-compaction">
+<summary><span><strong>压缩如何替换投影</strong><small>保留事件日志，改写模型看到的历史片段</small></span></summary>
+<div class="note-body">
+<p><b>服务契约。</b>压缩通过可选的 <code>ctx.compaction</code> 服务接入，后端实现和调用入口可分开装配。</p>
+<p><b>日志与投影。</b>压缩生命周期使用 <code>compaction/*</code> 事件记录。进入模型视图的摘要承载在单独的 <code>user/message</code> 上，通过 <code>surfaceOp</code> 指向要替换的历史范围。被覆盖的事件仍留在日志里。</p>
+<p><b>排查方法。</b>如果日志仍有旧工具输出，先查对应范围是否已被投影替换。要判断本次请求体有多大，需要看生成的活跃模型历史。</p>
+<pre class="code-sample">投影替换字段示意
+surfaceOp = { op: &quot;replace&quot;, startSeq, endSeq }</pre>
+<p class="note-provenance">原文索引 <a href="#origin-c8" aria-label="原文 C8 Session 投影、重放与持久化">C8</a> <a href="#origin-c9" aria-label="原文 C9 Compaction 与 surfaceOp">C9</a></p>
+</div></details>
+</article>
+</div>
+<details class="original-sources" id="original-sources">
+<summary>官方原文与源码索引</summary>
+<div class="source-groups">
+<article class="source-group"><h3>Claude Code</h3><ul>
+<li id="origin-a1"><span class="origin-id">A1</span><a href="https://code.claude.com/docs/en/how-claude-code-works" target="_blank" rel="noopener noreferrer">Claude Code 的工作方式</a></li>
+<li id="origin-a2"><span class="origin-id">A2</span><a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener noreferrer">Hooks 事件与返回值</a></li>
+<li id="origin-a3"><span class="origin-id">A3</span><a href="https://code.claude.com/docs/en/permissions" target="_blank" rel="noopener noreferrer">权限规则与模式</a></li>
+<li id="origin-a4"><span class="origin-id">A4</span><a href="https://code.claude.com/docs/en/sandboxing" target="_blank" rel="noopener noreferrer">Bash 沙箱</a></li>
+<li id="origin-a5"><span class="origin-id">A5</span><a href="https://code.claude.com/docs/en/memory" target="_blank" rel="noopener noreferrer">项目指令与记忆</a></li>
+<li id="origin-a6"><span class="origin-id">A6</span><a href="https://code.claude.com/docs/en/checkpointing" target="_blank" rel="noopener noreferrer">文件检查点与回退</a></li>
+<li id="origin-a7"><span class="origin-id">A7</span><a href="https://code.claude.com/docs/en/sub-agents" target="_blank" rel="noopener noreferrer">子代理</a></li>
+<li id="origin-a8"><span class="origin-id">A8</span><a href="https://code.claude.com/docs/en/agent-sdk/overview" target="_blank" rel="noopener noreferrer">Agent SDK 概览</a></li>
+<li id="origin-a9"><span class="origin-id">A9</span><a href="https://github.com/anthropics/claude-code" target="_blank" rel="noopener noreferrer">官方公开仓库</a></li>
+</ul></article>
+<article class="source-group"><h3>Codex</h3><ul>
+<li id="origin-b1"><span class="origin-id">B1</span><a href="https://openai.com/index/unrolling-the-codex-agent-loop/" target="_blank" rel="noopener noreferrer">Agent Loop 工程文章</a></li>
+<li id="origin-b2"><span class="origin-id">B2</span><a href="https://github.com/openai/codex/blob/main/codex-rs/core/src/session/turn.rs" target="_blank" rel="noopener noreferrer">core/src/session/turn.rs</a></li>
+<li id="origin-b3"><span class="origin-id">B3</span><a href="https://github.com/openai/codex/blob/main/codex-rs/core/src/tools/router.rs" target="_blank" rel="noopener noreferrer">core/src/tools/router.rs</a></li>
+<li id="origin-b4"><span class="origin-id">B4</span><a href="https://github.com/openai/codex/blob/main/codex-rs/core/src/tools/orchestrator.rs" target="_blank" rel="noopener noreferrer">core/src/tools/orchestrator.rs</a></li>
+<li id="origin-b5"><span class="origin-id">B5</span><a href="https://github.com/openai/codex/blob/main/codex-rs/core/src/tools/parallel.rs" target="_blank" rel="noopener noreferrer">core/src/tools/parallel.rs</a></li>
+<li id="origin-b6"><span class="origin-id">B6</span><a href="https://github.com/openai/codex/blob/main/codex-rs/core/src/compact.rs" target="_blank" rel="noopener noreferrer">core/src/compact.rs</a></li>
+<li id="origin-b7"><span class="origin-id">B7</span><a href="https://github.com/openai/codex/blob/main/codex-rs/rollout/src/recorder.rs" target="_blank" rel="noopener noreferrer">rollout/src/recorder.rs</a></li>
+<li id="origin-b8"><span class="origin-id">B8</span><a href="https://github.com/openai/codex/blob/main/codex-rs/app-server/README.md" target="_blank" rel="noopener noreferrer">App Server 协议</a></li>
+<li id="origin-b9"><span class="origin-id">B9</span><a href="https://openai.com/index/unlocking-the-codex-harness/" target="_blank" rel="noopener noreferrer">App Server 工程文章</a></li>
+<li id="origin-b10"><span class="origin-id">B10</span><a href="https://github.com/openai/codex" target="_blank" rel="noopener noreferrer">官方源码仓库</a></li>
+</ul></article>
+<article class="source-group"><h3>DeepSeek Harness</h3><ul>
+<li id="origin-c1"><span class="origin-id">C1</span><a href="https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/architecture.md" target="_blank" rel="noopener noreferrer">Cordis 架构与事件分层</a></li>
+<li id="origin-c2"><span class="origin-id">C2</span><a href="https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/core.md" target="_blank" rel="noopener noreferrer">Core 子系统与 Agent 契约</a></li>
+<li id="origin-c3"><span class="origin-id">C3</span><a href="https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/agent-loop/src/agent.ts" target="_blank" rel="noopener noreferrer">core/agent-loop/src/agent.ts</a></li>
+<li id="origin-c4"><span class="origin-id">C4</span><a href="https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/agent-loop/src/tool-calls.ts" target="_blank" rel="noopener noreferrer">core/agent-loop/src/tool-calls.ts</a></li>
+<li id="origin-c5"><span class="origin-id">C5</span><a href="https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/tools/src/index.ts" target="_blank" rel="noopener noreferrer">core/tools/src/index.ts</a></li>
+<li id="origin-c6"><span class="origin-id">C6</span><a href="https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/tools.md" target="_blank" rel="noopener noreferrer">工具管线与执行器</a></li>
+<li id="origin-c7"><span class="origin-id">C7</span><a href="https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/session/src/types.ts" target="_blank" rel="noopener noreferrer">core/session/src/types.ts</a></li>
+<li id="origin-c8"><span class="origin-id">C8</span><a href="https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/session/README.md" target="_blank" rel="noopener noreferrer">Session 投影、重放与持久化</a></li>
+<li id="origin-c9"><span class="origin-id">C9</span><a href="https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/compaction.md" target="_blank" rel="noopener noreferrer">Compaction 与 surfaceOp</a></li>
+<li id="origin-c10"><span class="origin-id">C10</span><a href="https://github.com/deepseek-ai/deepseek-harness" target="_blank" rel="noopener noreferrer">官方源码仓库</a></li>
+</ul></article>
+</div></details>
+<p class="method"><b>阅读口径。</b> 2026-11-09 核对。Codex 和 DSH 分别以官方仓库 <code>main</code> 和 <code>master</code> 的可查文件为依据，分支内容会演进，具体发行版可能有差异。Claude Code 核心实现未在官方仓库公开，对应章节采用官方行为与 SDK 契约。交互案例、架构图和伪代码均为解释性示意。</p>
+</section>
+</main>
+<footer class="footer"><div class="wrap"><a href="../posts/harness.html">返回 ohMySite 文章</a><a href="#top">回到顶部 ↑</a></div></footer>
+<dialog class="reading-dialog" id="reading-dialog" aria-labelledby="reading-dialog-title">
+<header class="reading-dialog-head"><div><p class="eyebrow" id="reading-dialog-topic"></p><h2 id="reading-dialog-title">站内阅读</h2></div>
+<form method="dialog"><button class="secondary" type="submit" autofocus>关闭</button></form></header>
+<div id="reading-dialog-content"></div>
+</dialog>
+<dialog class="share-dialog" id="share-dialog"><form method="dialog"><h2 id="share-dialog-title">复制页面链接</h2><label for="share-value" class="sr-only">当前页面链接</label><input id="share-value" readonly><p id="share-hint">链接的访问权限取决于网站的分享设置。</p><button class="secondary" value="close">关闭</button></form></dialog>
+<div class="sr-only" role="status" id="share-status"></div>
+<script>
+const traces = {
+  claude: { label: 'CLAUDE CODE', steps: [
+    ['成品 Harness 接收任务', '从终端或 SDK 发起这次修复。官方以收集信息、行动和验证描述运行行为，执行次序由实际任务推进。', '站内读执行循环', 'claude-loop'],
+    ['项目指令和文件阅读进入上下文', 'CLAUDE.md 提供项目规则。Agent 可通过搜索或读文件定位空配置路径，也可把探索委派给拥有独立上下文窗口的子代理。', '站内读上下文', 'claude-state'],
+    ['在修改或运行前判断权限', '对 Edit 或 Bash，PreToolUse 可阻断特定调用。权限规则决定是否拒绝、询问或放行；启用时，Bash 沙箱还约束进程权限。', '站内读权限规则', 'claude-permissions'],
+    ['把失败或成功作为下一步反馈', '假如第一次回归测试仍失败，工具结果可让 Claude 继续定位；成功和失败的工具执行分别有对应的后置 Hook。', '站内读 Hook 生命周期', 'claude-hooks'],
+    ['保留可恢复的会话', '完成后可恢复该会话继续追问。长会话可以压缩；工具编辑产生的文件 checkpoint 提供另一条回退路径。', '站内读会话与检查点', 'claude-state'],
+  ] },
+  codex: { label: 'CODEX', steps: [
+    ['把请求绑定到线程与轮次', '在 App Server 接入方式下，客户端通过 turn/start 把任务交给已有线程，运行时为它建立一个 turn。客户端以线程 ID 和轮次 ID 关联后续事件。', '站内读 App Server 协议', 'codex-protocol'],
+    ['从 Session 历史构建采样请求', 'run_turn 克隆当前历史并调用 run_sampling_request。随着工具输出进入历史，下一次采样会读到新增信息。', '站内读 run_turn', 'codex-turn'],
+    ['从工具路由进入受管执行', '模型生成命令或编辑调用。路由器解析并查找注册项。需要受管执行时，Orchestrator 按策略处理审批和沙箱尝试。', '站内读 ToolOrchestrator', 'codex-tools'],
+    ['把退出码和输出接回原调用', '若测试返回非零退出码，结果可被提交到后续模型请求。是否继续取决于轮次循环和模型响应，失败的测试本身也是观察结果。', '站内读工具结果回灌', 'codex-feedback'],
+    ['结束 turn，保留 thread', '没有后续工作时完成轮次。App Server 客户端继续持有线程，本地 rollout 为恢复和事后检查提供记录。', '站内读本地 rollout', 'codex-state'],
+  ] },
+  dsh: { label: 'DEEPSEEK HARNESS', steps: [
+    ['默认驱动从收件队列认领任务', '公开 Agent 句柄负责接收任务；默认 agent-loop 驱动记录 turn/start，再推进轮次中的各个 step。', '站内读默认驱动', 'dsh-driver'],
+    ['从服务和投影组装请求', '系统提示通过 ctx.systemPrompt 装配，历史从 Session 日志派生，工具集合按 Agent 作用域解析，再交给模型适配层。', '站内读 Core 子系统', 'dsh-composition'],
+    ['工具注册表连接策略与实现', 'ctx.tools 解析作用域可见的工具。实际执行能力取决于挂载的工具与策略插件，调度器按工具声明的并发模式组织调用。', '站内读工具管线', 'dsh-tools'],
+    ['按模型调用顺序归集结果', '即便部分工具并发执行，调度器也按模型顺序整理输出。模型可见的测试结果追加回会话日志，下一步从该日志派生历史。', '站内读 tool-calls.ts', 'dsh-tools'],
+    ['持久日志与活跃上下文分别演进', '轮次结束后，配置了持久化后端的会话可重载。压缩通过新事件替换模型投影视图中的片段，保留原日志。', '站内读 Session 投影', 'dsh-session'],
+  ] },
+};
+const tabs = [...document.querySelectorAll('.tool-tab')];
+const stages = [...document.querySelectorAll('.stage')];
+const panel = document.getElementById('bench-panel');
+const stageLabel = document.getElementById('stage-label');
+const stageTitle = document.getElementById('stage-title');
+const stageText = document.getElementById('stage-text');
+const stageLink = document.getElementById('stage-link');
+let activeTool = 'codex';
+let activeStep = 0;
+function updateTrace() {
+  for (const tab of tabs) {
+    const selected = tab.dataset.tool === activeTool;
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    if (selected) panel.setAttribute('aria-labelledby', tab.id);
+  }
+  for (const stage of stages) {
+    if (Number(stage.dataset.step) === activeStep) stage.setAttribute('aria-current', 'step');
+    else stage.removeAttribute('aria-current');
+  }
+  const { label, steps } = traces[activeTool];
+  const [title, copy, linkText, noteId] = steps[activeStep];
+  stageLabel.textContent = `${label} / STEP ${String(activeStep + 1).padStart(2, '0')}`;
+  stageTitle.textContent = title;
+  stageText.textContent = copy;
+  stageLink.textContent = `${linkText} ＋`;
+  stageLink.href = `#note-${noteId}`;
+}
+function chooseTool(tab) {
+  activeTool = tab.dataset.tool;
+  updateTrace();
+}
+for (const tab of tabs) {
+  tab.addEventListener('click', () => chooseTool(tab));
+  tab.addEventListener('keydown', (event) => {
+    const index = tabs.indexOf(tab);
+    const next = { ArrowLeft: (index + tabs.length - 1) % tabs.length, ArrowRight: (index + 1) % tabs.length, Home: 0, End: tabs.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    chooseTool(tabs[next]);
+    tabs[next].focus();
+  });
+}
+for (const stage of stages) {
+  stage.addEventListener('click', () => {
+    activeStep = Number(stage.dataset.step);
+    updateTrace();
+  });
+}
+const readingDialog = document.getElementById('reading-dialog');
+const readingTitle = document.getElementById('reading-dialog-title');
+const readingTopic = document.getElementById('reading-dialog-topic');
+const readingContent = document.getElementById('reading-dialog-content');
+const originalSources = document.getElementById('original-sources');
+
+function expandReadingTarget(hash) {
+  const target = document.getElementById(hash.slice(1));
+  if (!target) return;
+  const details = target.closest('details');
+  if (details) details.open = true;
+}
+
+expandReadingTarget(location.hash);
+window.addEventListener('hashchange', () => expandReadingTarget(location.hash));
+
+document.addEventListener('click', (event) => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest('a[href^="#"]');
+  if (!link) return;
+  const hash = link.hash;
+
+  if (hash.startsWith('#origin-')) {
+    originalSources.open = true;
+    if (readingDialog.open) readingDialog.close();
+    return;
+  }
+
+  if (!link.classList.contains('note-launch')) return;
+  const note = document.getElementById(hash.slice(1));
+  if (!note) return;
+  if (typeof readingDialog.showModal !== 'function') {
+    note.open = true;
+    return;
+  }
+  event.preventDefault();
+  readingTitle.textContent = note.querySelector('summary strong').textContent;
+  readingTopic.textContent = `站内阅读 / ${note.closest('.reading-group').dataset.name}`;
+  readingContent.replaceChildren(note.querySelector('.note-body').cloneNode(true));
+  readingDialog.scrollTop = 0;
+  readingDialog.showModal();
+});
+
+const share = document.getElementById('share');
+const shareText = share.querySelector('span');
+const shareStatus = document.getElementById('share-status');
+const shareDialog = document.getElementById('share-dialog');
+const shareValue = document.getElementById('share-value');
+const shareHint = document.getElementById('share-hint');
+const localFile = location.protocol === 'file:';
+if (localFile) shareText.textContent = '如何分享';
+let copyTimer;
+share.addEventListener('click', async () => {
+  if (localFile) {
+    shareValue.hidden = true;
+    shareHint.textContent = '把这个 HTML 文件发给读者，双击打开即可。源码和文档链接需要联网。';
+    shareDialog.showModal();
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(location.href);
+    shareText.textContent = '链接已复制';
+    shareStatus.textContent = '页面链接已复制';
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => {
+      shareText.textContent = '复制页面链接';
+      shareStatus.textContent = '';
+    }, 2200);
+  } catch {
+    shareValue.value = location.href;
+    shareDialog.showModal();
+    shareValue.select();
+  }
+});
+shareDialog.setAttribute('aria-labelledby', 'share-dialog-title');
+</script>
+</body>
+</html>

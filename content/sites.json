@@ -1,0 +1,68 @@
+[
+  {
+    "slug": "agent-engineering-atlas",
+    "title": "Agent 工程地图",
+    "url": "https://agent-engineering-atlas.icedblkamericano.chatgpt.site",
+    "private": true
+  },
+  {
+    "slug": "multica-architecture-zh",
+    "title": "拆解 Multica",
+    "url": "https://multica-architecture-zh.icedblkamericano.chatgpt.site",
+    "private": true
+  },
+  {
+    "slug": "domain-knowledge-workbench-review-1123",
+    "title": "小飞轮 · 仓库前端改造预览",
+    "url": "https://domain-knowledge-workbench-review-1123.icedblkamericano.chatgpt.site",
+    "private": true
+  },
+  {
+    "slug": "model-frontier-gap-study",
+    "title": "模型前沿差距研究",
+    "url": "https://model-frontier-gap-study.icedblkamericano.chatgpt.site",
+    "private": true
+  },
+  {
+    "slug": "fable-52-field-notes",
+    "title": "Claude Fable 5.2 模型观察",
+    "url": "https://fable-52-field-notes.icedblkamericano.chatgpt.site",
+    "private": false
+  },
+  {
+    "slug": "agent-harness-anatomy-20261109",
+    "title": "拆解系列 · 三种 Coding Agent 的 Harness",
+    "url": "https://agent-harness-anatomy-20261109.icedblkamericano.chatgpt.site",
+    "private": false
+  },
+  {
+    "slug": "agent-tool-fieldguide-77d00ab",
+    "title": "外部工具推荐 & Agent框架介绍",
+    "url": "https://agent-tool-fieldguide-77d00ab.icedblkamericano.chatgpt.site",
+    "private": false
+  },
+  {
+    "slug": "lingli-agent-portfolio",
+    "title": "icedblkamericano · Agent 工程作品集",
+    "url": "https://lingli-agent-portfolio.icedblkamericano.chatgpt.site",
+    "private": false
+  },
+  {
+    "slug": "ohmyworkpanel-design-1105",
+    "title": "ohMyWorkPanel · 协作工作台设计",
+    "url": "https://ohmyworkpanel-design-1105.icedblkamericano.chatgpt.site",
+    "private": false
+  },
+  {
+    "slug": "little-flywheel-workbench",
+    "title": "小飞轮 · 知识工作台",
+    "url": "https://little-flywheel-workbench.icedblkamericano.chatgpt.site",
+    "private": false
+  },
+  {
+    "slug": "domain-knowledge-flywheel",
+    "title": "domain-knowledge · Knowledge Flywheel",
+    "url": "https://domain-knowledge-flywheel.icedblkamericano.chatgpt.site",
+    "private": false
+  }
+]

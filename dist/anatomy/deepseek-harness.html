@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f9f5">
+  <meta name="description" content="沿 Cordis 作用域追踪 Agent Loop、工具调度、Session 事件与上下文投影。">
+  <meta property="og:title" content="DeepSeek Harness · 拆解系列 · ohMySite">
+  <meta property="og:description" content="沿 Cordis 作用域追踪 Agent Loop、工具调度、Session 事件与上下文投影。">
+  <meta property="og:url" content="https://ohmysite.icedblkamericano.chatgpt.site/anatomy/deepseek-harness.html">
+  <title>DeepSeek Harness · 拆解系列 · ohMySite</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../assets/ohmysite.css">
+  <script defer src="../blog.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="oh-shell"><div class="oh-shell-inner">
+  <a class="oh-logo" href="/index.html" aria-label="ohMySite 首页"><span aria-hidden="true">o.</span>ohMySite</a>
+  <nav class="oh-links" aria-label="主导航"><a href="/index.html">文章</a><a href="/topics.html" aria-current="page">专题</a><a href="/projects.html">项目</a><a href="/about.html">关于</a></nav>
+  <a class="oh-github" href="/about.html#resources">资料</a>
+</div></div>
+<main id="main">
+<div class="wrap article-shell">
+  <div class="article-heading">
+    <a class="breadcrumb" href="/topics.html#source-analysis">专题 / 源码与工具 / 源码拆解</a>
+    <div class="row-meta"><span class="category">拆解系列</span><span>公开源码</span></div>
+    <h1>DeepSeek Harness</h1>
+    <p>沿 Cordis 作用域追踪 Agent Loop、工具调度、Session 事件与上下文投影。</p>
+  </div>
+  <div class="reader">
+    <aside class="toc"><nav aria-label="文章目录"><h2>本文目录</h2><ol><li><a href="#逻辑视图日志与模型视图分开">逻辑视图：日志与模型视图分开</a></li><li><a href="#开发视图沿-cordis-作用域走">开发视图：沿 Cordis 作用域走</a></li><li><a href="#物理视图部署取决于实际挂载">物理视图：部署取决于实际挂载</a></li><li><a href="#1-场景工具结果太大需要压缩">＋1
+场景：工具结果太大，需要压缩</a></li><li><a href="#git-研究笔记插件怎样装配到服务与浏览器">Git
+研究笔记：插件怎样装配到服务与浏览器</a></li></ol></nav></aside>
+    <article class="prose"><h2 id="逻辑视图日志与模型视图分开">逻辑视图：日志与模型视图分开</h2>
+<p>DeepSeek Harness 将 Agent 驱动、工具调用、Session
+与压缩建在可装配的模块上。<strong>Session
+日志</strong>保存有序事件；<strong>投影</strong>决定本轮模型实际看到的消息。同一份历史可以支持不同的投影需求。压缩更改活跃上下文，不应与“这一事件再也不存在”混为一谈。<a
+href="https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/architecture.md">上游架构说明</a></p>
+<h2 id="开发视图沿-cordis-作用域走">开发视图：沿 Cordis 作用域走</h2>
+<table>
+<thead>
+<tr class="header">
+<th>源码入口</th>
+<th>读什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a
+href="https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/agent-loop/src/agent.ts">core/agent-loop/src/agent.ts</a></td>
+<td>默认 Agent 驱动怎样推进 Turn / Step</td>
+</tr>
+<tr class="even">
+<td><a
+href="https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/agent-loop/src/tool-calls.ts">core/agent-loop/src/tool-calls.ts</a></td>
+<td>工具调度、并发约束与结果排序</td>
+</tr>
+<tr class="odd">
+<td><a
+href="https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/core/session">core/session</a></td>
+<td>Session 的事件、存储与历史</td>
+</tr>
+<tr class="even">
+<td><a
+href="https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/compaction.md">Compaction
+文档</a></td>
+<td>如何更改模型可见的上下文</td>
+</tr>
+</tbody>
+</table>
+<p>先看调用点所在的作用域，再判断最终绑定的工具和实现。工具名称一致，也不能据此推断不同进程装配了相同策略或存储。</p>
+<h2
+id="进程视图并发完成顺序与会话顺序不是一回事">进程视图：并发完成顺序与会话顺序不是一回事</h2>
+<p>默认驱动组装模型请求，使用当前作用域解析工具。当独立工具可以并行执行，运行时仍需按模型调用顺序给结果归位，才能稳定重建后续输入。模型请求失败、工具执行失败与
+Session 写入失败要分别观察；单看 CLI
+的最终消息，不能定位是哪一步出错。</p>
+<h2 id="物理视图部署取决于实际挂载">物理视图：部署取决于实际挂载</h2>
+<p>Agent Runtime、工具所在机器或服务、模型端点、Session
+持久化后端，都是可单独受限的边界。组件说明不代表每种装配都启用了同一份持久化或权限策略。验收时记录实际插件、进程、数据目录与模型配置，重启后验证事件与投影是否按预期恢复。</p>
+<h2 id="1-场景工具结果太大需要压缩">＋1
+场景：工具结果太大，需要压缩</h2>
+<p>先读原始 Session
+的事件序列，再对比压缩前后下一次请求的投影。用同一个任务验证三个维度：原始依据是否可回查、投影是否保留验收约束、重启后重放是否一致。不要单独用
+token 下降来判定压缩成功。</p>
+<p><a href="/specials/harness.html#dsh">返回三种 Harness
+的交互对照</a></p>
+<h2 id="git-研究笔记插件怎样装配到服务与浏览器">Git
+研究笔记：插件怎样装配到服务与浏览器</h2>
+<p>以下归纳自 <a
+href="https://github.com/linlisWorkTeam/wpKnowledge/tree/fe5dd6565c0c1bfaa296db52f27d5ff2c7019a2b/knowledge/1.dshAnalysis">wpKnowledge
+的 DSH 拆解原稿（固定提交）</a>，对应原稿记录的 0.1.0-rc.6
+时期。它补的是插件生命周期和 Web
+启动链，不将当时的实现当作最新版保证，也不把源码推导写成热更新实测。</p>
+<table>
+<thead>
+<tr class="header">
+<th>关注点</th>
+<th>原稿中定位的接口</th>
+<th>维护含义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>装配与撤销</td>
+<td>Cordis 的 <strong>inject / apply(ctx)</strong>
+声明依赖与启用入口；<strong>ctx.effect() / ctx.on()</strong>
+将服务注册、监听等绑定到作用域生命周期</td>
+<td>插件卸载、重载和作用域切换要检查是否有重复监听或悬挂副作用</td>
+</tr>
+<tr class="even">
+<td>环境差异</td>
+<td>基础 <strong>dsh-base</strong>，再加 Web 或 headless
+入口；profile、home、CLI 通过 <strong>cordis.patch.yml</strong> 叠加，按
+ID 替换配置而非任意深合并</td>
+<td>排障应先还原最终有效配置，不要只看某一份 YAML</td>
+</tr>
+<tr class="odd">
+<td>客户端启动</td>
+<td><strong>ClientModuleRegistry</strong> 识别包的
+<strong>dsh.client</strong> 与
+<strong>exports['./client']</strong>；服务通过
+<strong>ctx.webServer.tapIndex</strong> 提供
+<strong>window.<strong>DSH_BOOT</strong></strong>，浏览器按 id 与
+revision 加载插件模块</td>
+<td>服务端激活顺序和浏览器模块加载顺序不同；先验启动图完整性，再排查模块请求，不把缺文件当
+SPA fallback</td>
+</tr>
+<tr class="even">
+<td>事件与活跃上下文</td>
+<td><strong>SessionEventMap</strong> 记录事实，压缩可通过
+<strong>surfaceOp: replace</strong> 影响投影，工具链有可阻断的 policy
+hooks</td>
+<td>把持久历史与当前模型视图分开验收；一次 hook
+短路不能改写过去已经记录的事实</td>
+</tr>
+</tbody>
+</table>
+<p><strong>建议的回归顺序：</strong> 用同一配置分别启动 headless 与
+Web，先确认基础工具与策略一致，再确认 Web 插件注册表与发出的 revision
+匹配。最后在日志可追溯的前提下做一次压缩和恢复验证。</p>
+</article>
+  </div>
+</div></main>
+<footer class="footer"><div class="wrap"><a href="../index.html" class="footer-logo">ohMySite<span>.</span></a><span>icedblkamericano · Agent 工程笔记</span><a href="../about.html">关于本站</a></div></footer>
+</body>
+</html>

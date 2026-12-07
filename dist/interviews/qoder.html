@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f9f5">
+  <meta name="description" content="当 Agent 可以直接读代码，知识平台还有什么价值？">
+  <meta property="og:title" content="阿里 Qoder 二面 · ohMySite">
+  <meta property="og:description" content="当 Agent 可以直接读代码，知识平台还有什么价值？">
+  <meta property="og:url" content="https://ohmysite.icedblkamericano.chatgpt.site/interviews/qoder.html">
+  <title>阿里 Qoder 二面 · ohMySite</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../assets/ohmysite.css">
+  <script defer src="../blog.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="oh-shell"><div class="oh-shell-inner">
+  <a class="oh-logo" href="/index.html" aria-label="ohMySite 首页"><span aria-hidden="true">o.</span>ohMySite</a>
+  <nav class="oh-links" aria-label="主导航"><a href="/index.html">文章</a><a href="/topics.html">专题</a><a href="/projects.html">项目</a><a href="/about.html" aria-current="page">关于</a></nav>
+  <a class="oh-github" href="/about.html#resources">资料</a>
+</div></div>
+<main id="main"><div class="wrap article-shell"><header class="article-heading">
+      <a class="breadcrumb" href="/about.html#interviews">关于 / Agent 面经</a>
+      <div class="row-meta"><span class="category">面试记录</span></div><h1>阿里 Qoder 二面</h1><p>当 Agent 可以直接读代码，知识平台还有什么价值？</p></header>
+      <div class="reader"><aside class="toc"><nav aria-label="文章目录"><h2>本文目录</h2><ol><li><a href="#面试流程">面试流程</a></li><li><a href="#一代码逆向知识生成平台">一、代码逆向知识生成平台</a></li><li><a href="#二多-agent-协作平台">二、多 Agent 协作平台</a></li><li><a href="#三团队职责与平台能力">三、团队职责与平台能力</a></li><li><a href="#四日常工具与求职方向">四、日常工具与求职方向</a></li><li><a href="#五反问企业知识平台怎样做大">五、反问：企业知识平台怎样做大？</a></li></ol></nav></aside>
+      <article class="prose"><p>这轮聊了约一小时，主要围绕两个项目展开：代码逆向知识生成平台、多 Agent 协作平台。整体偏项目讨论，重点是为什么做、与其他方案有什么区别，以及知识如何持续更新。没有算法手撕，也没有集中问语言和框架八股。</p>
+<blockquote>
+<p>根据面试文字稿整理，问题按主题归并、措辞作了精简，并非逐字记录。个人信息和内部业务细节已省略。</p>
+</blockquote>
+<h2 id="面试流程">面试流程</h2>
+<table>
+<thead>
+<tr class="header">
+<th>环节</th>
+<th>主要内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>自我介绍</td>
+<td>工作经历、业务背景、目前在做的 Agent 项目</td>
+</tr>
+<tr class="even">
+<td>知识生成平台</td>
+<td>项目价值、代码与文档的关系、更新机制、知识冲突</td>
+</tr>
+<tr class="odd">
+<td>多 Agent 协作平台</td>
+<td>项目背景、重写动机、与已有方案的差异</td>
+</tr>
+<tr class="even">
+<td>项目职责</td>
+<td>团队分工、平台提供的能力、原业务中的个人工作</td>
+</tr>
+<tr class="odd">
+<td>工具与求职</td>
+<td>AI 工具使用、求职进展、职业方向</td>
+</tr>
+<tr class="even">
+<td>反问</td>
+<td>企业知识平台如何扩大，AI 如何进入研发工作流程</td>
+</tr>
+</tbody>
+</table>
+<h2 id="一代码逆向知识生成平台">一、代码逆向知识生成平台</h2>
+<p>项目背景是遗留代码与设计文档长期分离，希望通过 Agent 从代码中提取模块说明、接口关系和调用流程，再对生成的知识进行管理与更新。</p>
+<h3 id="1-项目背景与演进">1. 项目背景与演进</h3>
+<ol type="1">
+<li>先介绍一下自己，以及目前在做的项目。</li>
+<li>原来的业务系统是什么？运行在哪里，主要做什么？</li>
+<li>最初通过 Agent 生成文档，后来为什么要做成平台？做了哪些变化？</li>
+</ol>
+<p>这一部分先介绍业务背景，再聊从文档生成到平台化的过程。</p>
+<h3 id="2-从代码生成知识到底有什么价值">2. 从代码生成知识，到底有什么价值？</h3>
+<ol start="4" type="1">
+<li>代码能够反映实现，但产品背景、设计意图等信息不一定在代码中，这部分怎么覆盖？</li>
+<li>生成出来的知识本来就来自代码，相比代码本身有什么优势？</li>
+<li>如果主要给人看，大家真的会读吗？具体在哪些工作环节使用？</li>
+<li>人需要了解某段逻辑时，直接让 Agent 帮忙分析代码，是否也很高效？</li>
+</ol>
+<p>这里有一段比较连续的追问：我提到仓库很大，超过上下文窗口；面试官接着指出，不一定要读取整个仓库，也可以通过目录说明逐层定位，只分析相关模块。</p>
+<p>随后讨论转向：已有目录说明和按需读代码的情况下，单独生成、管理一套知识还能提供什么价值。</p>
+<h3 id="3-知识怎么存如何跟代码同步">3. 知识怎么存，如何跟代码同步？</h3>
+<ol start="8" type="1">
+<li>每次代码更新，是不是都要更新知识？</li>
+<li>知识更新由平台执行吗？平台如何感知代码提交？</li>
+<li>最终在仓库里以什么形式存储？目录结构是什么样的？</li>
+<li>文档结构与源码目录结构是什么关系？</li>
+<li>为什么集中放在文档目录，而不直接放在对应的源码目录下？</li>
+</ol>
+<p>这一段讨论了知识与代码的版本对应、周期刷新、Markdown 分层索引，以及集中存储和随源码存储的区别。</p>
+<p>面试官提出一种仓库内的组织方式：通过项目约定，让 Agent 优先阅读目录说明，再定位具体源码；修改模块时，同时更新相关说明。后续继续围绕这种方式的维护成本展开讨论。</p>
+<h3 id="4-代码之外的知识怎么管理">4. 代码之外的知识怎么管理？</h3>
+<ol start="13" type="1">
+<li>只有代码里提取出来的内容，是否足以称为“企业知识”？即使只看一个应用，知识是否也不完整？</li>
+<li>产品方案、设计文档、Wiki 等外部知识，怎么接入、管理和维护？</li>
+<li>知识会过期，谁来更新？系统怎么知道哪些知识已经过期？</li>
+<li>如果产品文档没有更新，但实际代码已经改了，两份知识冲突时怎么办？</li>
+<li>能不能让模型进一步判断，告诉使用者应该怎么做？</li>
+</ol>
+<p>冲突问题用了一个很具体的例子：产品原来写了一版方案，后来通过沟通调整了实现，开发者改了代码，但产品文档仍然保留旧方案。此时两份内容都可能被检索出来，应该如何处理？</p>
+<p>讨论中涉及外部知识访问、MCP、向量检索、更新通知、知识质量评分和人工判断。</p>
+<h2 id="二多-agent-协作平台">二、多 Agent 协作平台</h2>
+<p>这是一个个人学习项目，采用 IM 群聊形式组织协作：Agent 作为成员进入项目空间，由 Leader Agent 规划和分配任务。</p>
+<ol start="18" type="1">
+<li>这个项目是什么背景，为什么要做？</li>
+<li>与已有的多 Agent 协作项目相比，有什么区别？是否只是表现形式不同？</li>
+<li>已经有类似项目，为什么还要重写一遍？</li>
+<li>参考项目是否在实际使用？你自己用过吗？</li>
+<li>还有哪些内容想进一步介绍？</li>
+</ol>
+<p>这一部分聊到了 IM 群聊与 Issue 驱动的交互差异、共享项目空间、Leader 协调，以及角色和人格化设定。面试官没有继续展开任务调度或执行器实现的代码细节，讨论主要集中在项目动机与方案差异。</p>
+<h2 id="三团队职责与平台能力">三、团队职责与平台能力</h2>
+<ol start="23" type="1">
+<li>你所在的业务团队做什么？团队如何分工？</li>
+<li>部分能力由合作团队负责，你了解他们采用的方案吗？</li>
+<li>项目使用什么 Agent 工具、模型和部署方式？</li>
+<li>如果最终文档都放在代码仓库里，平台本身到底提供了什么能力？</li>
+<li>平台方便展示一下吗？想看看实际是什么样的。</li>
+<li>原业务团队做什么产品？其中的 AI 能力部署在哪里，你本人负责什么？</li>
+</ol>
+<p>这里再次回到知识平台的定位：除了生成仓库中的文档，平台还承担了哪些工作。也聊到了原业务中的 AI 相关平台工作，具体内部细节略去。</p>
+<h2 id="四日常工具与求职方向">四、日常工具与求职方向</h2>
+<ol start="29" type="1">
+<li>平时使用哪些 AI 工具？</li>
+<li>使用什么订阅套餐？</li>
+<li>目前还在面哪些公司，进展如何？</li>
+<li>其他机会的待遇、级别和入职时间是什么情况？</li>
+<li>希望找什么样的工作，为什么考虑换工作？</li>
+</ol>
+<p>工具部分主要聊了编码与办公场景中的使用习惯。职业方向部分聊了 Agent 框架、平台研发，以及继续走技术路线的意愿。</p>
+<h2 id="五反问企业知识平台怎样做大">五、反问：企业知识平台怎样做大？</h2>
+<p>我的反问是：如果把当前的知识逆向生成平台扩大到全公司，应该怎么做，才能真正让大家用起来？</p>
+<p>面试官讲得比较多，主要观点如下。</p>
+<p><strong>第一，关注知识产生的源头。</strong> 不能只依靠事后收集文档、整理代码。代码能表达实现，但设计为什么发生变化、讨论中做过什么决定，不一定留在代码里。</p>
+<p><strong>第二，让 AI 在工作过程中获知上下文。</strong> 设计、开发、会议、沟通和变更过程中，都可能产生后续需要的知识。AI 不一定代替人完成每个动作，但需要了解相关产物和变化原因。</p>
+<p><strong>第三，存储形式不是讨论的起点。</strong> Markdown、数据库或平台都是载体，更关键的是 AI 是否能够在需要时获取和记录相关信息。</p>
+<p><strong>第四，企业内还要设计权限和组织边界。</strong> 不是所有信息都应该被 AI 记录，也不是记录下来的信息都应该对所有人开放。哪些内容可见、可以记忆、可以检索，需要结合组织与数据边界设计。</p>
+<p>以上是本次交流中面试官观点的归纳。</p>
+<p>最后还问了对简历和项目有没有其他建议，面试官没有继续展开。</p>
+</article></div></div></main>
+<footer class="footer"><div class="wrap"><a href="../index.html" class="footer-logo">ohMySite<span>.</span></a><span>icedblkamericano · Agent 工程笔记</span><a href="../about.html">关于本站</a></div></footer>
+</body>
+</html>

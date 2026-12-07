@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f9f5">
+  <meta name="description" content="icedblkamericano 的个人博客。拆解 Agent 系统，记录工程实践。">
+  <meta property="og:title" content="ohMySite · 拆解 Agent 系统，记录工程实践">
+  <meta property="og:description" content="icedblkamericano 的个人博客。拆解 Agent 系统，记录工程实践。">
+  <meta property="og:url" content="https://ohmysite.icedblkamericano.chatgpt.site/">
+  <title>ohMySite · 拆解 Agent 系统，记录工程实践</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./assets/ohmysite.css">
+  <script defer src="./blog.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="oh-shell"><div class="oh-shell-inner">
+  <a class="oh-logo" href="/index.html" aria-label="ohMySite 首页"><span aria-hidden="true">o.</span>ohMySite</a>
+  <nav class="oh-links" aria-label="主导航"><a href="/index.html" aria-current="page">文章</a><a href="/topics.html">专题</a><a href="/projects.html">项目</a><a href="/about.html">关于</a></nav>
+  <a class="oh-github" href="/about.html#resources">资料</a>
+</div></div>
+<main id="main">
+<section class="wrap home-hero">
+  <div class="masthead">
+    <p class="byline"><span></span> icedblkamericano 的个人博客</p>
+    <h1>ohMySite<span>.</span></h1>
+    <h2>拆解 Agent 系统，<br>记录工程实践。</h2>
+    <p class="hero-lead">我写编码 Agent 怎么运行、多个 Agent 怎么协作，以及这些设计在自己的项目里是怎么落地的。</p>
+    <div class="actions"><a class="button solid" href="#posts">浏览文章</a><a class="button quiet" href="/specials/agent-atlas/index.html">Agent 工程地图</a><a class="button quiet" href="./projects.html">查看项目</a></div>
+  </div>
+  <article class="featured">
+    <a class="cover" href="./posts/multica.html" tabindex="-1" aria-hidden="true"><img src="./assets/multica-cover.webp" alt="" width="1200" height="800" fetchpriority="high"></a>
+    <div class="featured-copy"><div class="row-meta"><span class="category">精选 · 拆解 Multica</span><time datetime="2026-12-01">2026.12.01</time></div>
+      <h2><a href="./posts/multica.html">一张工单如何驱动多个 Agent</a></h2><p>从一张 Issue 出发，看 Multica 怎么派单、重领、恢复，以及 Squad 如何把结果交给下一位 Agent。</p>
+      <a class="text-link" href="./posts/multica.html">阅读全文</a>
+    </div>
+  </article>
+</section>
+<nav class="wrap column-nav" aria-label="四个专题"><div class="column-grid"><a class="column-card" href="/topics.html#news"><small lang="en">Agent News</small><strong>Agent 新闻</strong><span>按日期查阅 AI 新闻、技术推荐与一手来源。</span></a><a class="column-card" href="/topics.html#systems"><small lang="en">Agent Systems</small><strong>Agent 系统</strong><span>从一次工具调用，读到跨 Runtime 交接与多 Agent 调度。</span></a><a class="column-card" href="/topics.html#learn"><small lang="en">Learn Agents</small><strong>Agent 学习</strong><span>选择编码工具，跟着执行链理解 Harness，再读模型评测。</span></a><a class="column-card" href="/topics.html#practice"><small lang="en">Agent in Practice</small><strong>Agent 实践</strong><span>打开项目原型，试一次任务交接或知识版本核对。</span></a></div></nav>
+<section class="archive" id="posts">
+  <div class="wrap archive-inner">
+    <div class="archive-head"><h2>最近文章</h2><div class="post-filters" role="group" aria-label="按主题筛选文章">
+      <button type="button" data-filter="all" aria-pressed="true">全部</button>
+      <button type="button" data-filter="systems" aria-pressed="false">Agent 系统</button>
+      <button type="button" data-filter="models" aria-pressed="false">模型研究</button>
+      <button type="button" data-filter="briefings" aria-pressed="false">AI 简报</button>
+    </div></div><p class="visually-hidden" id="filter-status" role="status"></p>
+    <ul class="post-list"><li class="post-row" data-group="systems"><div class="row-meta"><span class="category">研究文章</span><time datetime="2026-12-07">2026.12.07</time></div><div><h3><a href="/discussions/agent-directions.html">Agent&#x27;s Future：Agent的发展方向</a></h3><p>从 Copilot 到 Agent OS，沿七个架构平面讨论长期记忆、可靠执行，以及 Codex 与 Claude Code 怎样交接同一个任务。</p></div><a class="row-action" href="/discussions/agent-directions.html" aria-label="阅读 Agent&#x27;s Future：Agent的发展方向">阅读</a></li><li class="post-row" data-group="briefings"><div class="row-meta"><span class="category">AI 简报</span><time datetime="2026-12-03">2026.12.03</time></div><div><h3><a href="./briefings/2026-12-03.html">AI 简报｜2026 年 12 月 3 日</a></h3><p>GLM-5.4 登陆 Mistral Cloud、Codex 工具调用前拦截、AWS 跨账号成本排查，以及 Freehand 的上下文管理实验。</p></div><a class="row-action" href="./briefings/2026-12-03.html" aria-label="阅读 AI 简报｜2026 年 12 月 3 日">阅读</a></li><li class="post-row" data-group="systems"><div class="row-meta"><span class="category">Agent 系统</span><time datetime="2026-12-01">2026.12.01</time></div><div><h3><a href="./posts/multica.html">一张工单如何驱动多个 Agent</a></h3><p>从一张 Issue 出发，看 Multica 怎么派单、重领、恢复，以及 Squad 如何把结果交给下一位 Agent。</p></div><a class="row-action" href="./posts/multica.html" aria-label="阅读 一张工单如何驱动多个 Agent">阅读</a></li><li class="post-row" data-group="models"><div class="row-meta"><span class="category">模型研究</span><time datetime="2026-11-10">2026.11.10</time></div><div><h3><a href="./posts/model-frontier.html">固定落后几个月，模型差距会越来越大吗？</a></h3><p>用绝对差和相对倍数拆开一个常见判断，再看 METR 任务时长与 ECI 快照能支持什么。</p></div><a class="row-action" href="./posts/model-frontier.html" aria-label="阅读 固定落后几个月，模型差距会越来越大吗？">阅读</a></li><li class="post-row" data-group="models"><div class="row-meta"><span class="category">模型研究</span><time datetime="2026-11-10">2026.11.10</time></div><div><h3><a href="./posts/fable.html">怎样读一次模型发布？以 Claude Fable 5.2 为例</a></h3><p>从发布定价和生成速度出发，算一次调用多少钱，再回到完整任务的耗时和成功成本。</p></div><a class="row-action" href="./posts/fable.html" aria-label="阅读 怎样读一次模型发布？以 Claude Fable 5.2 为例">阅读</a></li><li class="post-row" data-group="systems"><div class="row-meta"><span class="category">Agent 系统</span><time datetime="2026-11-09">2026.11.09</time></div><div><h3><a href="./posts/harness.html">拆解三种 Coding Agent 的 Harness</a></h3><p>用一次修复任务，比较 Claude Code、Codex 和 DeepSeek Harness 如何组织模型、工具与会话。</p></div><a class="row-action" href="./posts/harness.html" aria-label="阅读 拆解三种 Coding Agent 的 Harness">阅读</a></li></ul>
+    <p class="after-grid"><a class="text-link" href="./briefings/index.html">按日期浏览 AI 简报</a></p>
+  </div>
+</section>
+<section class="wrap home-related"><div><h2>沿一个问题继续读</h2><p>从 Harness 到团队调度，或从一次模型发布走到长期能力曲线。</p></div><a class="button quiet" href="./topics.html">浏览专题</a></section></main>
+<footer class="footer"><div class="wrap"><a href="./index.html" class="footer-logo">ohMySite<span>.</span></a><span>icedblkamericano · Agent 工程笔记</span><a href="./about.html">关于本站</a></div></footer>
+</body>
+</html>

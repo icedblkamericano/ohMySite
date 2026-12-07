@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f9f5">
+  <meta name="description" content="用修复、测试和提交评审三个环节，划分全局治理与局部执行的职责。">
+  <meta property="og:title" content="一个研发任务怎样交给分层自治的 Agent OS · ohMySite">
+  <meta property="og:description" content="用修复、测试和提交评审三个环节，划分全局治理与局部执行的职责。">
+  <meta property="og:url" content="https://ohmysite.icedblkamericano.chatgpt.site/posts/agent-os-design.html">
+  <title>一个研发任务怎样交给分层自治的 Agent OS · ohMySite</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../assets/ohmysite.css">
+  <script defer src="../blog.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="oh-shell"><div class="oh-shell-inner">
+  <a class="oh-logo" href="/index.html" aria-label="ohMySite 首页"><span aria-hidden="true">o.</span>ohMySite</a>
+  <nav class="oh-links" aria-label="主导航"><a href="/index.html" aria-current="page">文章</a><a href="/topics.html">专题</a><a href="/projects.html">项目</a><a href="/about.html">关于</a></nav>
+  <a class="oh-github" href="/about.html#resources">资料</a>
+</div></div>
+<main id="main">
+<div class="wrap article-shell">
+  <div class="article-heading">
+    <a class="breadcrumb" href="/discussions/agent-directions.html">专题 / Agent 发展方向</a>
+    <div class="row-meta"><span class="category">Agent 系统</span><time datetime="2026-12-07">2026.12.07</time><span>icedblkamericano</span></div>
+    <h1>一个研发任务怎样交给分层自治的 Agent OS</h1>
+    <p>用修复、测试和提交评审三个环节，划分全局治理与局部执行的职责。</p>
+  </div>
+  
+  <div class="reader">
+    <aside class="toc"><nav aria-label="文章目录"><h2>本文目录</h2><ol><li><a href="#七个平面怎样协作">七个平面怎样协作</a></li><li><a href="#重启时究竟需要保存什么">重启时究竟需要保存什么</a></li><li><a href="#一次重复提交能检验这套架构">一次重复提交能检验这套架构</a></li></ol></nav></aside>
+    <article class="prose">
+      <p>给 Agent
+一张工单：「导出文件的字段顺序错了，修复后提交评审。」平台可以规定允许访问的仓库、预算和验收条件。至于先读序列化代码还是先复现失败测试，最接近工作区的执行者拥有更充分的信息。这是选择分层混合架构的理由。</p>
+<h2 id="七个平面怎样协作">七个平面怎样协作</h2>
+<p>交互层接收工单。治理层确定身份、预算和授权。协同层决定由谁领取任务，维护依赖关系。Runtime
+驱动模型与工具交互。记忆与上下文层选取本轮需要的需求和历史。执行层在指定工作区改文件、跑测试。底层操作系统和云设施提供进程、隔离和存储。这七项是职责划分，初版可以在一个服务中实现。</p>
+<p>全局调度器选择团队，团队决定要不要另请审查者，局部执行器决定下一次读哪个文件。独立审查适用于有明确验收标准的改动。若两个
+Agent 都要先通读同一小段代码，委派和合并结论的成本可能超过收益。</p>
+<h2 id="重启时究竟需要保存什么">重启时究竟需要保存什么</h2>
+<p>Task 保存目标与验收条件。Run 表示一次执行，Session
+记录已发生的交互，Attempt 标识具体尝试，Sandbox
+承载实际文件和进程。等待评审时可以释放计算资源。恢复时需要找到对应的代码版本、未提交的改动、测试结果和仍待处理的操作。</p>
+<p>当前状态回答「还差什么」，事件历史回答「已经发生了什么」，长期记忆回答「下次有哪些经验可复用」。例如测试失败属于本次历史，项目要求固定导出列顺序属于业务规范。本轮模型上下文只需装入相关记录，并保留回查原文的入口。</p>
+<h2 id="一次重复提交能检验这套架构">一次重复提交能检验这套架构</h2>
+<p>假设外部平台已创建评审单，执行器却在保存回执前崩溃。重放日志只能发现一条未完成的请求。恢复者应使用原调用标识核对外部状态，确认已经创建就补记回执，仍无法确认则交给人处理。直接再次创建可能生成两张评审单。</p>
+<p>最小原型可以只用一个
+Agent。验收时人为中断执行，检查代码和测试证据能否恢复、权限是否仍在任务范围内、评审单是否只创建一次。然后才比较增加第二个
+Agent 后的任务成功率、人工复核时间和每次成功交付成本。</p>
+
+      <div class="post-end"><p><a href="/specials/harness.html">阅读站内 Harness 拆解</a></p><p class="read-next"><span>相关阅读</span><a href="./agent-runtime-handoff.html">从 Codex 交接给 Claude Code，需要保留什么？</a></p></div>
+    </article>
+  </div>
+</div></main>
+<footer class="footer"><div class="wrap"><a href="../index.html" class="footer-logo">ohMySite<span>.</span></a><span>icedblkamericano · Agent 工程笔记</span><a href="../about.html">关于本站</a></div></footer>
+</body>
+</html>

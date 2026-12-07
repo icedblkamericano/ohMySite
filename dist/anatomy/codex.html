@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f9f5">
+  <meta name="description" content="从 Rust 执行循环、工具路由与审批，走到 App Server、工具结果与状态追踪。">
+  <meta property="og:title" content="Codex · 拆解系列 · ohMySite">
+  <meta property="og:description" content="从 Rust 执行循环、工具路由与审批，走到 App Server、工具结果与状态追踪。">
+  <meta property="og:url" content="https://ohmysite.icedblkamericano.chatgpt.site/anatomy/codex.html">
+  <title>Codex · 拆解系列 · ohMySite</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../assets/ohmysite.css">
+  <script defer src="../blog.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="oh-shell"><div class="oh-shell-inner">
+  <a class="oh-logo" href="/index.html" aria-label="ohMySite 首页"><span aria-hidden="true">o.</span>ohMySite</a>
+  <nav class="oh-links" aria-label="主导航"><a href="/index.html">文章</a><a href="/topics.html" aria-current="page">专题</a><a href="/projects.html">项目</a><a href="/about.html">关于</a></nav>
+  <a class="oh-github" href="/about.html#resources">资料</a>
+</div></div>
+<main id="main">
+<div class="wrap article-shell">
+  <div class="article-heading">
+    <a class="breadcrumb" href="/topics.html#source-analysis">专题 / 源码与工具 / 源码拆解</a>
+    <div class="row-meta"><span class="category">拆解系列</span><span>公开源码</span></div>
+    <h1>Codex</h1>
+    <p>从 Rust 执行循环、工具路由与审批，走到 App Server、工具结果与状态追踪。</p>
+  </div>
+  <div class="reader">
+    <aside class="toc"><nav aria-label="文章目录"><h2>本文目录</h2><ol><li><a href="#逻辑视图一次-turn-是服务端业务边界">逻辑视图：一次 Turn
+是服务端业务边界</a></li><li><a href="#开发视图从-rust-会话循环到工具策略">开发视图：从 Rust
+会话循环到工具策略</a></li><li><a href="#1-场景修空配置崩溃">＋1 场景：修空配置崩溃</a></li></ol></nav></aside>
+    <article class="prose"><h2 id="逻辑视图一次-turn-是服务端业务边界">逻辑视图：一次 Turn
+是服务端业务边界</h2>
+<p>Codex 把客户端、App Server 协议与 Agent 内核分开。客户端用
+<strong>Thread</strong> 定位可跨轮继续的工作，用 <strong>Turn</strong>
+表示一次用户请求的处理，用 <strong>Item</strong>
+表示用户消息、工具执行或 Agent
+输出等可观察单元。协议适合让终端或其他客户端呈现会话；具体下一步是否调用模型、是否执行工具，由内核负责。不要把
+App Server 的通知当作模型 prompt 的逐字副本。<a
+href="https://openai.com/index/unlocking-the-codex-harness/">App Server
+工程说明</a></p>
+<h2 id="开发视图从-rust-会话循环到工具策略">开发视图：从 Rust
+会话循环到工具策略</h2>
+<table>
+<thead>
+<tr class="header">
+<th>源码入口</th>
+<th>职责</th>
+<th>设计取舍</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a
+href="https://github.com/openai/codex/blob/main/codex-rs/core/src/session/turn.rs">core/src/session/turn.rs</a></td>
+<td>跟踪 Turn 的模型调用、工具输出与下一步</td>
+<td>客户端不需要实现 Agent Loop</td>
+</tr>
+<tr class="even">
+<td><a
+href="https://github.com/openai/codex/blob/main/codex-rs/core/src/tools/router.rs">core/src/tools/router.rs</a></td>
+<td>将结构化工具请求映射到工具处理器</td>
+<td>模型选用工具，代码决定请求如何分发</td>
+</tr>
+<tr class="odd">
+<td><a
+href="https://github.com/openai/codex/blob/main/codex-rs/core/src/tools/orchestrator.rs">core/src/tools/orchestrator.rs</a></td>
+<td>组织受管工具的审批与沙箱执行路径</td>
+<td>同一工具的权限与运行策略不散落在 UI</td>
+</tr>
+<tr class="even">
+<td><a
+href="https://github.com/openai/codex/tree/main/codex-rs/app-server">app-server</a></td>
+<td>会话、轮次、通知与客户端请求的协议边界</td>
+<td>UI 可独立演进，交互仍受协议约束</td>
+</tr>
+</tbody>
+</table>
+<p>链接指向上游公开分支，随版本变化。读具体代码时以本次 checkout
+的提交为准。</p>
+<h2
+id="进程视图模型输出不是工具结果">进程视图：模型输出不是工具结果</h2>
+<p>客户端启动一轮 → 内核组装历史和工具 → 模型返回工具请求 → Router 分发
+→ 工具执行层处理权限和运行策略 →
+结果作为新观察供下一次模型调用。模型知道的是被返回的结果。对一个失败的测试，Harness
+应保留退出状态和可回查的错误输出；不能把“Shell
+正常退出”直接解释为业务验收。</p>
+<h2
+id="物理视图客户端运行主机与模型服务是三个边界">物理视图：客户端、运行主机与模型服务是三个边界</h2>
+<p>App Server
+可以为客户端提供稳定协议；运行工作区、工具子进程和沙箱属于执行环境；模型推理属于另一个服务边界。具体部署可以同机，逻辑分层仍成立。运维排障先判断是协议事件没有送到
+UI、执行命令在本机被拦截，还是模型请求失败，不把这三类问题混成一个超时。</p>
+<h2 id="1-场景修空配置崩溃">＋1 场景：修空配置崩溃</h2>
+<p>客户端发起
+Turn。内核先取代码上下文，再调用编辑工具；测试的非零退出作为工具结果回到循环；模型读到失败才决定继续修复或停下。验收建议同时记录
+thread ID、turn
+ID、工具调用与退出状态，可定位失败在哪一层。输出已产生外部副作用时，重试前应核对现场；这条是集成建议，不是对
+Codex 提供 exactly-once 的声明。</p>
+<p><a href="/specials/harness.html#codex">返回三种 Harness
+的交互对照</a></p>
+</article>
+  </div>
+</div></main>
+<footer class="footer"><div class="wrap"><a href="../index.html" class="footer-logo">ohMySite<span>.</span></a><span>icedblkamericano · Agent 工程笔记</span><a href="../about.html">关于本站</a></div></footer>
+</body>
+</html>

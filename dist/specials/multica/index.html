@@ -1,0 +1,200 @@
+<!doctype html>
+<html data-oh-page="multica" data-oh-kind="editorial" lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="沿着一张工单，读懂 Multica 如何调度 Codex 和 Claude Code，处理断线与重领，并让多个 Agent 在 Squad 中交接。">
+  <meta name="theme-color" content="#f7f8f3">
+  <meta property="og:title" content="拆解 Multica · 一张工单如何驱动多个 Agent">
+  <meta property="og:description" content="交互式源码走读，涵盖领取、执行、断线恢复和 Squad 交接。">
+  <meta property="og:url" content="https://ohmysite.icedblkamericano.chatgpt.site/specials/multica/">
+  <title>拆解 Multica · 一张工单如何驱动多个 Agent</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./app.js"></script>
+<link rel="canonical" href="https://ohmysite.icedblkamericano.chatgpt.site/specials/multica/">
+<link rel="stylesheet" href="/assets/ohmysite.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">跳到正文</a>
+<div class="oh-shell"><div class="oh-shell-inner">
+  <a class="oh-logo" href="/index.html" aria-label="ohMySite 首页"><span aria-hidden="true">o.</span>ohMySite</a>
+  <nav class="oh-links" aria-label="主导航"><a href="/index.html">文章</a><a href="/topics.html" aria-current="page">专题</a><a href="/projects.html">项目</a><a href="/about.html">关于</a></nav>
+  <a class="oh-github" href="/about.html#resources">资料</a>
+</div></div>
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="拆解系列，返回顶部"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>拆解系列</span><span class="brand-divider"></span><span class="brand-project">Multica</span></a>
+    <nav aria-label="专题导航">
+      <a href="#architecture">系统架构</a><a href="#execution">运行模拟</a><a href="#squad">Squad</a><a href="#source">源码索引</a>
+    </nav>
+    <a class="repo-link" href="https://github.com/multica-ai/multica" target="_blank" rel="noopener">GitHub 仓库</a>
+  </div>
+</header>
+<main id="main">
+  <p class="wrap"><a href="/anatomy/multica.html">阅读 4+1 架构与运维拆解</a></p>
+  <section id="top" class="hero wrap" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="kicker"><span></span> MULTICA <span class="kicker-sep">/</span> 源码拆解</p>
+      <h1 id="hero-title">一张工单，<br>如何驱动<br>多个 <em>Agent</em>？</h1>
+      <p class="hero-lead">在看板上派单，在执行机上运行，在同一条 Issue 里交付。沿着一次执行，看看 Multica 如何把 Codex 和 Claude Code 接入团队的工作流。</p>
+      <div class="hero-actions"><a class="button primary" href="#execution">模拟一次运行</a><a class="button secondary" href="#architecture">查看系统架构</a></div>
+      <p class="hero-meta">源码基线 <a class="mono" href="https://github.com/multica-ai/multica/tree/7c761dfaab6314006ca4b221f41dff6dee3781eb" target="_blank" rel="noopener">7c761df</a><span>·</span>2026.12.01</p>
+    </div>
+    <figure class="hero-figure">
+      <div class="blueprint">
+        <div class="blueprint-bar"><span class="diagram-dot"></span><strong>一次派单的路径</strong><span class="blueprint-note">执行链路示意</span></div>
+        <div class="blueprint-track">
+          <div class="diagram-node diagram-issue">
+            <span class="node-icon icon-issue" aria-hidden="true"></span><span><strong>Issue</strong><small>修复 CSV 导出列顺序</small></span><span class="node-tag">工单</span>
+          </div>
+          <div class="diagram-wire"><span>派单</span></div>
+          <div class="diagram-node diagram-server">
+            <span class="node-icon icon-stack" aria-hidden="true"></span><span><strong>Go 服务</strong><small>创建 Run · 持久化队列</small></span><span class="node-tag">控制面</span>
+          </div>
+          <div class="diagram-wire hot"><span>唤醒 / 领取</span></div>
+          <div class="diagram-node diagram-daemon">
+            <span class="node-icon icon-terminal" aria-hidden="true"></span><span><strong>Daemon</strong><small>预留槽位 · 准备工作目录</small></span><span class="node-tag">执行机</span>
+          </div>
+          <div class="diagram-fork" aria-hidden="true"><span></span><span></span></div>
+          <div class="diagram-tools"><div>Codex</div><div>Claude Code</div></div>
+        </div>
+        <div class="blueprint-foot"><span class="diagram-dot"></span> 事件回传 <span>进度 · 消息 · 结果</span></div>
+      </div>
+      <figcaption>Daemon 调用执行机上的编码工具，并把运行事件回传到工作台。</figcaption>
+    </figure>
+  </section>
+
+  <div class="thesis">
+    <div class="wrap thesis-inner">
+      <a href="#architecture" data-model-link="issue"><span class="mono">Issue</span><strong>保存协作进度</strong><span>需求、讨论、交付与验收</span></a>
+      <a href="#architecture" data-model-link="run"><span class="mono">Run</span><strong>记录一次执行</strong><span>排队、启动、回传与重试</span></a>
+      <a href="#architecture" data-model-link="runtime"><span class="mono">Runtime</span><strong>指定执行环境</strong><span>一台机器上的一个编码工具</span></a>
+    </div>
+  </div>
+
+  <section id="architecture" class="wrap section">
+    <div class="section-head"><div><p class="section-label">ARCHITECTURE</p><h2>谁负责什么</h2></div><p>同一张 Issue 可以有多次 Run。同一台机器上的 Daemon 也可以注册多个 Runtime。</p></div>
+    <div class="architecture-grid">
+      <div class="architecture-control">
+        <div class="tab-list model-tabs" role="tablist" aria-label="架构对象" data-tab-group="model" data-orientation="vertical">
+          <button id="model-issue" type="button" role="tab" aria-selected="true" aria-controls="model-panel" data-value="issue"><span>Issue</span><small>业务工单</small></button>
+          <button id="model-run" type="button" role="tab" aria-selected="false" aria-controls="model-panel" tabindex="-1" data-value="run"><span>Run</span><small>单次执行</small></button>
+          <button id="model-runtime" type="button" role="tab" aria-selected="false" aria-controls="model-panel" tabindex="-1" data-value="runtime"><span>Runtime</span><small>执行环境</small></button>
+          <button id="model-agent" type="button" role="tab" aria-selected="false" aria-controls="model-panel" tabindex="-1" data-value="agent"><span>Agent</span><small>团队角色</small></button>
+          <button id="model-daemon" type="button" role="tab" aria-selected="false" aria-controls="model-panel" tabindex="-1" data-value="daemon"><span>Daemon</span><small>本机进程</small></button>
+        </div>
+        <div id="model-panel" class="model-panel" role="tabpanel" aria-labelledby="model-issue" tabindex="0">
+          <span id="model-type" class="mono type-label">Issue</span>
+          <h3 id="model-title">团队围绕同一张工单工作</h3>
+          <p id="model-desc">Issue 保存目标、负责人、讨论和业务状态。需求可以反复讨论、补充和重新指派，每次触发都可以在同一张工单上留下运行记录。</p>
+          <div class="model-example"><span>例子</span><strong id="model-example">修复 CSV 导出列顺序，等待 QA 验收</strong></div>
+        </div>
+      </div>
+      <aside class="architecture-aside">
+        <h3>控制面与执行面</h3>
+        <dl>
+          <div><dt>Go API</dt><dd>负责派单、权限校验和任务状态更新。</dd></div>
+          <div><dt>PostgreSQL</dt><dd>保存任务队列与业务状态，作为查询的权威来源。</dd></div>
+          <div><dt>WebSocket 与轮询</dt><dd>WebSocket 提供实时通知，Daemon 定期轮询以补漏。</dd></div>
+          <div><dt>编码工具适配器</dt><dd>统一启动、流式事件、取消和用量统计的接口。</dd></div>
+        </dl>
+        <a class="text-link" href="#source-control">查看控制面源码</a>
+      </aside>
+    </div>
+  </section>
+
+  <section id="execution" class="execution section">
+    <div class="wrap">
+      <div class="section-head"><div><p class="section-label">RUN LIFECYCLE</p><h2>运行模拟</h2></div><p>用同一张 CSV 修复工单，逐步查看成功交付、运行时离线和领取响应丢失。演示保留 <code>7c761df</code> 的行为；新版见 <a href="/anatomy/multica.html#v0141-claim-recovery">v0.14.1 认领恢复补记</a>。</p></div>
+      <div class="simulator">
+        <div class="simulator-top"><div><span class="sim-online" aria-hidden="true"></span><strong>任务时间线</strong></div><span>源码走读示例</span></div>
+        <div class="tab-list scenario-tabs" role="tablist" aria-label="运行场景" data-tab-group="scenario">
+          <button id="scenario-normal" type="button" role="tab" aria-selected="true" aria-controls="scenario-panel" data-value="normal">正常交付</button>
+          <button id="scenario-offline" type="button" role="tab" aria-selected="false" aria-controls="scenario-panel" tabindex="-1" data-value="offline">Runtime 离线</button>
+          <button id="scenario-reclaim" type="button" role="tab" aria-selected="false" aria-controls="scenario-panel" tabindex="-1" data-value="reclaim">领取响应丢失</button>
+        </div>
+        <div id="scenario-panel" class="scenario-panel" role="tabpanel" aria-labelledby="scenario-normal">
+          <div class="sim-steps"><ol id="step-list" aria-label="运行步骤"></ol></div>
+          <div class="sim-detail">
+            <div id="step-content" aria-live="polite" aria-atomic="true">
+              <div class="step-meta"><span id="step-actor">控制面</span><code id="step-state">queued</code></div>
+              <h3 id="step-title">Issue 触发一个 Run</h3>
+              <p id="step-desc">指派给 Agent 后，TaskService 创建任务行，状态为 queued，并通知对应 Runtime。</p>
+              <div class="event"><span>事件</span><code id="step-event">task.queued</code></div>
+            </div>
+            <div class="sim-actions"><button id="step-back" type="button">上一步</button><button id="step-next" class="sim-primary" type="button">下一步</button><button id="step-play" type="button" aria-pressed="false">自动播放</button></div>
+            <p class="sim-note">事件标签用于描述动作，界面按步骤播放，时间不按实际比例。</p>
+          </div>
+        </div>
+      </div>
+      <div class="execution-takeaway">
+        <div><h3>心跳健康，但排队很久</h3><p>这通常意味着在等容量。正在执行时如果心跳中断，服务端默认给出 3 小时重连宽限。工具卡住则由 Daemon 根据执行活动判断。</p></div>
+        <div><h3>目录也会成为等待条件</h3><p>本地目录的 Direct 模式按真实路径串行。并行模式可为 Git 仓库建立独立 worktree。等待目录会显示 <code>waiting_local_directory</code>。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="squad" class="wrap section">
+    <div class="section-head"><div><p class="section-label">SQUAD</p><h2>Leader 如何交接</h2></div><p>Leader 通过 Issue 评论里的结构化 <code>@mention</code> 触发成员的独立 Run。交接后结束本轮执行。</p></div>
+    <div class="squad-layout">
+      <div class="squad-card">
+        <div class="tab-list squad-tabs" role="tablist" aria-label="Squad 协作模式" data-tab-group="squad">
+          <button id="squad-leader" type="button" role="tab" aria-selected="true" aria-controls="squad-panel" data-value="leader">Leader 统一分配</button>
+          <button id="squad-direct" type="button" role="tab" aria-selected="false" aria-controls="squad-panel" tabindex="-1" data-value="direct">成员直接交接</button>
+        </div>
+        <div id="squad-panel" role="tabpanel" aria-labelledby="squad-leader">
+          <div class="squad-context"><span class="mono">ISSUE</span><strong>修复 CSV 导出列顺序</strong></div>
+          <ol class="squad-chain">
+            <li><span class="avatar avatar-lead">L</span><div><strong>Leader</strong><p>识别为后端问题，评论 <b>@Backend</b>。</p></div><span class="run-tag">Leader Run</span></li>
+            <li><span class="avatar avatar-worker">B</span><div><strong>Backend</strong><p>修复实现，回写改动与自测结果。</p></div><span class="run-tag">Worker Run</span></li>
+            <li><span id="squad-third-avatar" class="avatar avatar-lead">L</span><div><strong id="squad-third-name">Leader</strong><p id="squad-third-action">被结果唤醒，评论 @QA 安排测试。</p></div><span class="run-tag" id="squad-third-tag">Leader Run</span></li>
+            <li id="squad-fourth"><span class="avatar avatar-qa">Q</span><div><strong>QA</strong><p>按工单验收条件验证导出结果。</p></div><span class="run-tag">Worker Run</span></li>
+          </ol>
+          <p id="squad-summary" class="squad-summary" aria-live="polite">成员回报后，默认由 Leader 决定下一步。</p>
+        </div>
+      </div>
+      <div class="squad-side">
+        <article><span class="mono">WORKFLOW</span><h3>固定的交付顺序</h3><p>把实现、测试、人工审查定义成流程步骤。支持步骤绑定时，旧 Run 请求推进已经移动的工单会收到 <code>409 workflow_step_moved</code>。</p></article>
+        <article><span class="mono">ISSUE WAKEUP</span><h3>把等待写进工单</h3><p>登记 PR 的 CI 结束、子任务完成等条件。当前 Run 可以结束，条件满足后再从同一张 Issue 发起一次新 Run。</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="continuity" class="continuity">
+    <div class="wrap section">
+      <div class="section-head"><div><p class="section-label">CONTEXT &amp; RECOVERY</p><h2>接力时，什么能续上？</h2></div><p>工单能被重读。会话和文件能否复用，取决于执行机上的现场。</p></div>
+      <div class="continuity-grid">
+        <article><span class="mono">ISSUE</span><h3>工单上下文</h3><p>Issue、评论和项目资料由平台维护。新 Run 可重新读取，并按需展开相关讨论。</p></article>
+        <article><span class="mono">SESSION</span><h3>工具会话</h3><p>Daemon 按工具和本机会话记录判断能否续接。会话不可用时，可以在可复用的原目录开启新会话。</p></article>
+        <article><span class="mono">WORKTREE</span><h3>代码现场</h3><p>文件、分支和 checkout 位于 Runtime。已绑定的 Run 没有带着本地会话与未提交文件自动跨机器迁移的通用机制。</p></article>
+      </div>
+      <p class="source-note"><a class="text-link" href="https://multica.ai/docs/tasks#manual-retry" target="_blank" rel="noopener">Run 重试规则</a><a class="text-link" href="https://multica.ai/docs/project-resources" target="_blank" rel="noopener">项目目录与 worktree</a></p>
+    </div>
+  </section>
+
+  <section id="source" class="wrap section source-section">
+    <div class="section-head"><div><p class="section-label">SOURCE INDEX</p><h2>沿源码继续读</h2></div><p>代码链接固定在 <code>7c761df</code>。页面里的运行场景基于源码与官方文档，属于走读示例。</p></div>
+    <div class="source-list">
+      <details id="source-control" open>
+        <summary><span>领取、并发与重领</span><code>task.go · agent.sql</code><i aria-hidden="true"></i></summary>
+        <div class="source-body"><p>对照服务端事务与 SQL，查看 Runtime 容量锁、任务行领取、准备租约，以及 Start 校验。</p><div><a href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/server/internal/service/task.go#L3856-L4004" target="_blank" rel="noopener">领取事务</a><a href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/server/pkg/db/queries/agent.sql#L877-L942" target="_blank" rel="noopener">领取 SQL</a><a href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/server/pkg/db/queries/agent.sql#L1015-L1059" target="_blank" rel="noopener">重领 SQL</a></div></div>
+      </details>
+      <details>
+        <summary><span>Daemon、上下文与适配器</span><code>daemon.go · agent.go</code><i aria-hidden="true"></i></summary>
+        <div class="source-body"><p>从本机批量领取循环读到运行入口，再看 Backend 怎样暴露可消费的 Session。</p><div><a href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/server/internal/daemon/daemon.go#L5614-L5752" target="_blank" rel="noopener">Daemon 领任务</a><a href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/server/internal/daemon/daemon.go#L8317" target="_blank" rel="noopener">运行入口</a><a href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/server/pkg/agent/agent.go#L19" target="_blank" rel="noopener">Backend 接口</a></div></div>
+      </details>
+      <details>
+        <summary><span>评论触发与状态校验</span><code>comment.go · issue_workflow_entry.go</code><i aria-hidden="true"></i></summary>
+        <div class="source-body"><p>读评论如何派生 Agent 或 Squad Leader 的 Run，以及 Workflow 如何处理已过时的状态推进。</p><div><a href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/server/internal/handler/comment.go#L2670-L2723" target="_blank" rel="noopener">评论路由</a><a href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/server/internal/handler/issue_workflow_entry.go#L148-L198" target="_blank" rel="noopener">Workflow 状态校验</a><a href="https://multica.ai/docs/squads" target="_blank" rel="noopener">Squad 文档</a></div></div>
+      </details>
+    </div>
+    <div class="try">
+      <div><h3>跑一张自己的工单</h3><p>用 Desktop 或 CLI 接入一台已能运行编码工具的机器，创建 Agent 并指派一张小 Issue。自托管可从 Docker Compose 的 <code>make selfhost</code> 入口开始。</p></div>
+      <div><a class="button primary" href="https://multica.ai/docs/cloud-quickstart" target="_blank" rel="noopener">官方快速开始</a><a class="button secondary" href="https://multica.ai/docs/self-host-quickstart" target="_blank" rel="noopener">自托管指南</a></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><div class="footer-brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><strong>拆解系列 <span>/</span> Multica</strong></div><div><a href="https://multica.ai/docs/developers/architecture" target="_blank" rel="noopener">架构文档</a><a href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/LICENSE" target="_blank" rel="noopener">项目许可证</a><a href="#top">回到顶部</a></div></div></footer>
+</body>
+</html>

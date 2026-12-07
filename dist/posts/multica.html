@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f9f5">
+  <meta name="description" content="从一张 Issue 出发，看 Multica 怎么派单、重领、恢复，以及 Squad 如何把结果交给下一位 Agent。">
+  <meta property="og:title" content="一张工单如何驱动多个 Agent · ohMySite">
+  <meta property="og:description" content="从一张 Issue 出发，看 Multica 怎么派单、重领、恢复，以及 Squad 如何把结果交给下一位 Agent。">
+  <meta property="og:url" content="https://ohmysite.icedblkamericano.chatgpt.site/posts/multica.html">
+  <title>一张工单如何驱动多个 Agent · ohMySite</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../assets/ohmysite.css">
+  <script defer src="../blog.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="oh-shell"><div class="oh-shell-inner">
+  <a class="oh-logo" href="/index.html" aria-label="ohMySite 首页"><span aria-hidden="true">o.</span>ohMySite</a>
+  <nav class="oh-links" aria-label="主导航"><a href="/index.html" aria-current="page">文章</a><a href="/topics.html">专题</a><a href="/projects.html">项目</a><a href="/about.html">关于</a></nav>
+  <a class="oh-github" href="/about.html#resources">资料</a>
+</div></div>
+<main id="main">
+<div class="wrap article-shell">
+  <div class="article-heading">
+    <a class="breadcrumb" href="../index.html#posts">文章</a>
+    <div class="row-meta"><span class="category">Agent 系统</span><time datetime="2026-12-01">2026.12.01</time><span>icedblkamericano</span></div>
+    <h1>一张工单如何驱动多个 Agent</h1>
+    <p>从一张 Issue 出发，看 Multica 怎么派单、重领、恢复，以及 Squad 如何把结果交给下一位 Agent。</p>
+  </div>
+  <figure class="article-cover"><img src="../assets/multica-cover.webp" alt="连接到同一张白色卡片的电路板" width="1200" height="800"></figure>
+  <div class="reader">
+    <aside class="toc"><nav aria-label="文章目录"><h2>本文目录</h2><ol><li><a href="#五个对象怎样分工">五个对象怎样分工</a></li><li><a href="#从派单到回传源码走一遍">从派单到回传，源码走一遍</a></li><li><a href="#断线时到底哪一层在等">断线时，到底哪一层在等</a></li><li><a href="#squad-用评论做交接workflow-用状态约束交接">Squad
+用评论做交接，Workflow 用状态约束交接</a></li><li><a href="#接力时哪些上下文能带走">接力时，哪些上下文能带走</a></li><li><a href="#怎么体验以及它的适用边界">怎么体验，以及它的适用边界</a></li></ol></nav></aside>
+    <article class="prose">
+      <p class="inline-demo"><strong>深度版：</strong> <a href="/anatomy/multica.html">Multica 4+1 架构、核心代码链路与运维</a></p><blockquote>
+<p>2026-12-01 · 源码基线为 <code>7c761df</code>。GitHub Releases
+核查时标记的最新正式版为
+v0.13.0。本文结合公开源码与官方文档，运行场景为代码走读示例，未搭建实例实测。<a
+href="https://github.com/multica-ai/multica/tree/7c761dfaab6314006ca4b221f41dff6dee3781eb">源码快照</a>
+· <a
+href="https://github.com/multica-ai/multica/releases/tag/v0.13.0">版本记录</a></p>
+</blockquote>
+<p>给一个团队接入 Codex 和 Claude
+Code，真正棘手的是第二天还有人要接手。需求放在工单里，修改在某台机器的工作目录里，执行过程留在
+CLI 会话里。Multica 用 <strong>Issue 保存协作进度，用 Run
+记录每次执行，用 Runtime
+决定在哪台机器调用哪个编码工具</strong>。开发者可以像给同事派活一样给
+Agent 派活，再沿着同一张工单看评论、运行记录和交付结果。<a
+href="https://github.com/multica-ai/multica">项目仓库</a> · <a
+href="https://multica.ai/docs/developers/architecture">项目架构</a></p>
+<h2 id="五个对象怎样分工">五个对象怎样分工</h2>
+<table>
+<thead>
+<tr class="header">
+<th>对象</th>
+<th>负责什么</th>
+<th>实例</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Issue</td>
+<td>保存工作目标、负责人、讨论和当前业务状态</td>
+<td>修复 CSV 导出列顺序</td>
+</tr>
+<tr class="even">
+<td>Agent</td>
+<td>保存团队可复用的身份、说明、Skills、模型、执行配置和访问权限</td>
+<td>后端开发 Agent</td>
+</tr>
+<tr class="odd">
+<td>Run</td>
+<td>记录一次触发、排队、执行、消息和结果。在后端主要叫 Task</td>
+<td>根据 QA 评论修正空数据边界</td>
+</tr>
+<tr class="even">
+<td>Runtime</td>
+<td>表示某个工作区可用的一份执行能力，通常是一台机器上的一个编码工具或自定义配置</td>
+<td>构建机上的 Codex</td>
+</tr>
+<tr class="odd">
+<td>Daemon</td>
+<td>在执行机器上负责注册
+Runtime、发送心跳、领取任务、准备目录和驱动工具</td>
+<td>构建机上的 <code>multica</code> 后台进程</td>
+</tr>
+</tbody>
+</table>
+<p>一张 Issue 可以对应多次 Run，一台机器上的 Daemon 可以注册多个
+Runtime。比如同一构建机可以提供 Codex 和 Claude Code 两个 Runtime。Agent
+是配置，收到工作后才生成 Run。<a
+href="https://multica.ai/docs/agents">Agents</a> · <a
+href="https://multica.ai/docs/daemon-runtimes">Daemon and
+runtimes</a></p>
+<figure class="article-figure"><figcaption>从 Issue 到编码工具</figcaption><ol class="diagram"><li><strong>Issue</strong><span>团队派单</span></li><li><strong>Go 服务</strong><span>创建 Run，经 PostgreSQL 入队</span></li><li><strong>Daemon</strong><span>领取 Run，准备目录</span></li><li><strong>编码工具</strong><span>执行，Daemon 回传事件</span></li></ol></figure>
+
+<p>Go 服务包含 HTTP API、调度与集成。PostgreSQL
+保存业务状态和队列。Redis
+是可选组件，用于多实例的实时事件、缓存或临时协调。用户侧 WebSocket 和
+Daemon WebSocket 各有职责。客户端重连后重新查询，Daemon
+还会轮询补漏。Web 和 Electron Desktop 共享 <code>packages/core</code>
+中的 API 与数据逻辑，以及 <code>packages/views</code> 中的业务页面。<a
+href="https://multica.ai/docs/developers/architecture">项目架构</a></p>
+<h2 id="从派单到回传源码走一遍">从派单到回传，源码走一遍</h2>
+<ol type="1">
+<li><strong>入队。</strong> 把 Issue 指派给 Agent
+时，<code>TaskService</code> 根据触发来源写入任务行并通知对应
+Runtime。指派、评论提及、聊天、Autopilot 和 Issue Wakeup 都能触发
+Run。Backlog 和显式选择暂不启动有各自的派单规则。<a
+href="https://multica.ai/docs/assigning-issues">指派规则</a> · <a
+href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/server/internal/service/task.go#L1236-L1518">task.go</a></li>
+<li><strong>领活。</strong> Daemon 的 <code>runBatchPoller</code>
+先拿本机空闲执行槽，再按可用槽位批量 claim。优先走 WebSocket RPC，并保留
+HTTP 路径。服务端在事务内锁定 Agent、检查其容量，并在同一 Runtime
+的容量锁下读取配置。SQL 以优先级降序、创建时间升序选任务，用
+<code>FOR UPDATE SKIP LOCKED</code> 锁候选任务行，原子更新为
+<code>dispatched</code>。SQL 还会检查 Runtime 的绑定与活性，并串行化同一
+Issue 上同一 Agent 的活动 Run。不同 Agent 仍能在同一 Issue 上并行。<a
+href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/server/internal/daemon/daemon.go#L5614-L5752">daemon.go</a>
+· <a
+href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/server/internal/service/task.go#L3856-L4004">task.go</a>
+· <a
+href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/server/pkg/db/queries/agent.sql#L877-L942">agent.sql</a></li>
+<li><strong>交付 claim。</strong>
+服务端组装任务上下文，创建绑定本次任务和 Agent
+的临时凭证，可记录已交付的评论 ID 和 Issue 快照。Daemon
+随后准备目录和执行配置，并在启动前调用
+<code>StartTask</code>。服务端用任务 ID、Runtime ID 和当前
+<code>dispatched_at</code> 校验启动归属。同一 claim 的 Start
+回放可以读取已启动状态。<a
+href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/server/internal/handler/daemon.go#L3071">任务响应</a>
+· <a
+href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/server/internal/service/task.go#L4221-L4298">签发与启动</a>
+· <a
+href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/server/internal/service/task.go#L4755-L4799">StartTaskForClaim</a></li>
+<li><strong>执行和回传。</strong> <code>runTask</code>
+准备好工作目录、Skills 和执行配置后选取
+<code>agent.Backend</code>。<code>Execute</code> 返回一个可读取事件的
+Session，Daemon
+消费事件、回传消息与用量，再报告最终结果。编码工具负责实际的模型调用和工具执行。工作台用统一的运行记录展示这些事件，业务验收继续在
+Issue 上推进。<a
+href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/server/pkg/agent/agent.go#L19">Backend
+接口</a> · <a
+href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/server/internal/daemon/daemon.go#L8317">Daemon
+执行入口</a> · <a
+href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/server/internal/handler/daemon.go#L6099">消息回传</a>
+· <a href="https://multica.ai/docs/tasks">Runs</a></li>
+</ol>
+<p><strong>一个容易漏掉的竞态。</strong> 假设数据库已提交
+<code>dispatched</code>，Daemon 却没收到 claim
+响应。任务行有派发时间但无
+<code>started_at</code>。超过恢复窗口且准备租约过期后，同一 Runtime
+可重新领取该行，更新派发时间。晚到的旧请求无法通过新一轮派发的归属校验。这个机制处理的是<strong>任务交付与启动</strong>，外部操作的幂等性仍由相应操作保证，例如创建
+PR 前用分支或已有 PR 做去重。<a
+href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/server/pkg/db/queries/agent.sql#L1015-L1059">重领
+SQL</a> · <a
+href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/server/internal/service/task.go#L4755-L4799">启动校验</a></p>
+<h2 id="断线时到底哪一层在等">断线时，到底哪一层在等</h2>
+<table>
+<thead>
+<tr class="header">
+<th>观察到的情形</th>
+<th>平台怎样处理</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>任务在 <code>queued</code>，Runtime 心跳正常</td>
+<td>等待本机或服务端并发容量，不因排队时间长就过期</td>
+</tr>
+<tr class="even">
+<td>已经 <code>dispatched</code>，还没有 Start 确认</td>
+<td>准备阶段有租约。符合条件时，同一 Runtime 可以重领该次派发</td>
+</tr>
+<tr class="odd">
+<td>启动准备卡在本机目录</td>
+<td>显示
+<code>waiting_local_directory</code>，等目录和执行槽都可用再继续</td>
+</tr>
+<tr class="even">
+<td>Run 执行时 Runtime 心跳中断</td>
+<td>默认给 3 小时重连宽限，超出后可标记
+<code>runtime_offline</code>。符合条件的 Run 可重试</td>
+</tr>
+<tr class="odd">
+<td>Runtime 有心跳，编码工具本身卡住</td>
+<td>由 Daemon 根据运行活动及超时设置判断，Run
+可能以超时或提供方特定原因结束</td>
+</tr>
+<tr class="even">
+<td>Run 到达 <code>completed</code></td>
+<td>这次执行正常结束。Issue 是否已交付或验收，继续看 Issue
+的状态与证据</td>
+</tr>
+</tbody>
+</table>
+<p>默认情况下，符合重试条件的常规 Run
+最多执行两次，编码工具的网络中断最多三次。原 Run 在已绑定的 Runtime
+等待，平台没有把它连同本地进程自动迁移到另一台机器的通用机制。可以通过手动重试尽可能复用之前的目录，只有会话仍可用且由同一
+Runtime 接手等条件成立时才继续原会话。<a
+href="https://multica.ai/docs/tasks">Runs</a> · <a
+href="https://multica.ai/docs/assigning-issues">指派与 Runtime 绑定</a>
+· <a href="https://multica.ai/docs/daemon-runtimes">Runtime
+断线行为</a></p>
+<p>工作目录有一层独立约束。连接 GitHub 仓库时，Runtime 管理
+checkout。连接本地目录时，<code>in_place</code>
+模式会直接读写现有工作树，普通编码 Run 按真实路径串行。Git 本地目录可选
+<code>worktree</code>，各 Run 有独立
+checkout，可并行交付分支。同一机器用户下的文件访问权限仍取决于运行环境与编码工具，Git
+worktree 只隔离工作树。源码还让 Squad Leader
+跳过用户本地目录绑定，避免协调任务在下游等它释放目录锁时占住目录。<a
+href="https://multica.ai/docs/project-resources">Project resources</a> ·
+<a
+href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/server/internal/daemon/local_directory.go#L105-L152">本地目录选择</a>
+· <a
+href="https://multica.ai/docs/self-host-quickstart">自托管执行边界</a></p>
+<section class="inline-demo" aria-label="三种运行场景"><h3>跟一遍运行状态</h3><details open><summary>正常交付</summary><div class="run-case"><code>queued → dispatched → running → completed</code><p>Daemon 有空闲槽位后领取任务。工具完成执行并回传，团队在 Issue 中检查交付结果。</p></div></details><details><summary>Runtime 离线</summary><div class="run-case"><code>queued → 等待原 Runtime → dispatched</code><p>此例中任务先入队，Runtime 随后离线。原 Runtime 在宽限期内恢复后可以继续领取。</p></div></details><details><summary>领取响应丢失</summary><div class="run-case"><code>dispatched → 准备租约过期 → 重新领取</code><p>数据库已经写入派发，但没有 Start 确认。满足窗口和租约条件后，同一 Runtime 可重领任务，刷新派发时间。</p></div></details></section>
+
+<h2 id="squad-用评论做交接workflow-用状态约束交接">Squad
+用评论做交接，Workflow 用状态约束交接</h2>
+<p>把「修复 CSV 导出」派给一个 Squad。Leader
+收到成员角色、名单和协作说明，发一条提及后端 Agent
+的评论。服务端解析结构化提及，为后端 Agent 生成一个独立 Run。Leader
+结束本次运行。后端 Agent 回报交付后，默认模式会再次唤醒
+Leader，让它决定是否请 QA 校验。也可启用成员直接交接，由后端 Agent 提及
+QA。循环转派达到平台限制、成员失败或没有下一位负责人时，工作会回到
+Leader。<a href="https://multica.ai/docs/squads">Squads</a> · <a
+href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/server/internal/handler/comment.go#L2670-L2723">评论触发入口</a></p>
+<figure class="article-figure"><figcaption>一次 Squad 交接</figcaption><ol class="diagram"><li><strong>Leader Run</strong><span>选择成员并评论提及</span></li><li><strong>Worker Run</strong><span>执行并回报结果</span></li><li><strong>下一步</strong><span>重新唤醒 Leader，或由成员直接交接</span></li></ol></figure>
+
+<p><strong>Workflow</strong>
+用于团队已知的固定交接顺序，例如实现、测试、人工审查。支持该保护的流程会给
+Run 绑定启动时的步骤。若人或其他 Run 已改变 Issue 的步骤，旧 Run
+请求推进状态时会收到 <code>409 workflow_step_moved</code>。<strong>Issue
+Wakeup</strong> 则把等待变成持久的事件规则，例如等关联 PR 的 CI
+结束，或者等一组子任务关闭，再生成一次 Run。Leader
+因此可以结束当前执行，待事件到来再带着工单上下文继续。<a
+href="https://multica.ai/docs/workflows">Workflows</a> · <a
+href="https://multica.ai/docs/issue-wakeups">Issue Wakeups</a> · <a
+href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/server/internal/handler/issue_workflow_entry.go#L148-L198">状态更新校验</a></p>
+<h2 id="接力时哪些上下文能带走">接力时，哪些上下文能带走</h2>
+<table>
+<thead>
+<tr class="header">
+<th>上下文</th>
+<th>存放位置与恢复方式</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>业务上下文</td>
+<td>Issue、评论、项目资料和 Run 记录由平台维护。新 Run
+可以重新读取工单，并按需展开评论线程</td>
+</tr>
+<tr class="even">
+<td>执行上下文</td>
+<td>平台在 claim 时组装触发来源、Agent 配置、关联资源等数据，Daemon
+按触发类型构造提示</td>
+</tr>
+<tr class="odd">
+<td>工具会话</td>
+<td>由具体编码工具维护。平台携带旧会话 ID 等线索，Daemon
+还要验证本机记录与目录是否可用</td>
+</tr>
+<tr class="even">
+<td>代码现场</td>
+<td>文件、分支和 checkout 位于
+Runtime。会话不可继续时，可以在原目录开启新会话，前提是原目录仍可复用</td>
+</tr>
+</tbody>
+</table>
+<p>这解释了为什么跨 Agent
+交接能继续讨论同一张工单，也解释了为什么换机器后可能拿不到之前的未提交改动。工单与评论给团队共享上下文，工作树和工具会话分别提供文件连续性与对话连续性。<a
+href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/server/internal/handler/daemon.go#L3770-L3908">claim
+上下文</a> · <a
+href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/server/internal/daemon/prompt.go#L338-L414">提示构造</a>
+· <a
+href="https://multica.ai/docs/tasks#manual-retry">重试与目录</a></p>
+<h2 id="怎么体验以及它的适用边界">怎么体验，以及它的适用边界</h2>
+<ul>
+<li><strong>托管版体验。</strong> 先让 Codex 或 Claude Code
+在执行机上正常运行。然后用 Multica Desktop 或 CLI 连接机器，创建 Agent
+并绑定一个在线 Runtime，把一条小 Issue 指派给它。在 Issue 的 Execution
+log 看首次
+Run，再通过评论触发第二次。用「实现后补一个边界测试」这样的任务可以直观看出
+Run、会话和 Issue 的关系。<a
+href="https://multica.ai/docs/cloud-quickstart">官方 Quickstart</a></li>
+<li><strong>自托管。</strong> 官方入口是
+<code>make selfhost</code>，通过 Docker Compose
+拉起服务。运行编码工具的电脑可与服务端分开，通过
+<code>multica setup self-host</code> 接入。平台给 Run
+签发任务范围凭证。执行权限仍由运行 Daemon 的用户、环境和工具决定。<a
+href="https://multica.ai/docs/self-host-quickstart">Self-host
+Quickstart</a> · <a
+href="https://multica.ai/docs/auth-tokens">认证与令牌</a></li>
+<li><strong>部署与分发。</strong>
+当前主仓把产品描述为源码可见、可自托管。许可证由 Apache 2.0
+文本与额外条件组成，企业版目录另受商业许可证约束。组织内部自用与面向组织外第三方托管、商业嵌入适用不同约定。<a
+href="https://github.com/multica-ai/multica/blob/7c761dfaab6314006ca4b221f41dff6dee3781eb/LICENSE">仓库许可证</a></li>
+</ul>
+<p>最适合它的场景是，多人共用不同供应商的编码工具，需要把派单、执行、复核和重试收进同一张工单。代价是团队还要维护执行机、工具登录和
+checkout。希望任务能在临时沙箱之间自动迁移的团队，需要单独评估运行环境的供给和状态恢复。</p>
+<p>放到 Oh My Work Panel 的设计里，我会优先借鉴 <strong>Issue / Run /
+Runtime 三层状态</strong>和<strong>先拿本机槽位再
+claim</strong>。前者让用户能区分「这次执行结束」与「需求验收完成」，后者让控制面更准确地解释任务究竟在等机器容量、等目录，还是正在执行。多
+Agent 交接也可以用持久事件和独立 Run 表达，Leader
+的进程只占用它实际决策的时间。</p>
+
+      <div class="post-end"><p><a href="/specials/multica/">打开完整运行模拟</a></p><p class="read-next"><span>相关阅读</span><a href="../projects.html#ohmyworkpanel">把协作流程做成产品 · ohMyWorkPanel</a></p></div>
+    </article>
+  </div>
+</div></main>
+<footer class="footer"><div class="wrap"><a href="../index.html" class="footer-logo">ohMySite<span>.</span></a><span>icedblkamericano · Agent 工程笔记</span><a href="../about.html">关于本站</a></div></footer>
+</body>
+</html>

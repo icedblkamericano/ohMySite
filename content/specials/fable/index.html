@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Claude Fable 5.2 发布解读、Claude 系列横评、三代 Fable 测评、API 价格与速度。">
+  <meta name="theme-color" content="#101838">
+  <title>Claude Fable 5.2 模型观察</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="main.js" defer></script>
+<link rel="canonical" href="https://ohmysite.icedblkamericano.chatgpt.site/specials/fable/">
+<link rel="stylesheet" href="/specials/special-shell.css">
+</head>
+<body>
+<nav class="ohmysite-migration-nav" aria-label="ohMySite 导航"><a href="/index.html">ohMySite</a><a href="/topics.html">专题</a><a href="/projects.html">项目</a></nav>
+<a class="skip" href="#main">跳到主要内容</a>
+    <header class="site-header" id="top">
+      <div class="shell header-inner">
+        <a class="brand" href="#top"><img src="favicon.svg" width="34" height="34" alt=""><span>模型观察<small>MODEL FIELD NOTES</small></span></a>
+        <nav aria-label="章节导航">
+          <a href="#release">发布解读</a><a href="#benchmarks">测评</a><a href="#lineup">模型横评</a><a href="#pricing">速度与定价</a><a href="#developer">开发者笔记</a>
+        </nav>
+        <a class="header-source" href="#sources">资料来源 <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    <main id="main">
+      <section class="hero" aria-labelledby="title">
+        <div class="shell hero-inner">
+          <div class="hero-copy">
+            <div class="hero-badge"><i></i> 发布观察 <span></span> 2026.11.09</div>
+            <p class="hero-overline">ANTHROPIC MODEL RELEASE</p>
+            <h1 id="title"><span>Claude</span>Fable <em>5.2</em></h1>
+            <p class="hero-deck">更强的编码、推理与视觉。<br/>为跨小时的 Agent 任务而生。</p>
+            <p class="hero-description">拆解这一代的实测进步、Claude 家族选型，以及速度和任务成本之间的取舍。</p>
+            <div class="hero-actions"><a class="button primary" href="#benchmarks">看测评对比 <span aria-hidden="true">↓</span></a><a class="button ghost" href="#pricing">查看定价 <span aria-hidden="true">↘</span></a></div>
+          </div>
+          <div class="hero-art" aria-hidden="true"><img src="orb.svg" alt="" width="620" height="435"><span class="art-caption"><i></i> CONCEPT FIGURE / FABLE SERIES</span></div>
+        </div>
+      </section>
+      <div class="metric-band">
+        <div class="shell headline-metrics">
+          <a href="#pricing"><small>01 / 标准 API 单价</small><strong>−20<sup>%</sup></strong><span>输入、输出均较 5.1 下调</span></a>
+          <a href="#benchmarks"><small>02 / FRONTIERCODE 2.0</small><strong>+16.7<sup> pp</sup></strong><span>对比 Fable 5.1，两代均为 XHigh</span></a>
+          <a href="#speed"><small>03 / 官方生成吞吐</small><strong>+30<sup>%</sup></strong><span>较 5.1 最高提升</span></a>
+          <a href="#lineup"><small>04 / 上下文窗口</small><strong>1M<sup> tokens</sup></strong><span>API 最大输出 128K tokens</span></a>
+        </div>
+      </div>
+
+      <section id="release" class="section shell">
+        <div class="section-heading"><div class="section-marker"><span>01</span><span>THE RELEASE</span></div><div><h2>Fable 5.2 有什么新变化？</h2><p>这次升级覆盖软件工程、科学推理与视觉。Fable 5.2 和 Mythos 5.2 共用底座，Fable 对高风险网络安全和生物任务设置更严格的防护，Mythos 主要面向经验证的组织。</p></div></div>
+        <div class="feature-grid">
+          <article class="feature"><div class="feature-index"><span>01</span><span aria-hidden="true">↗</span></div><h3>复杂编码与跨小时执行</h3><p>适合需要反复调查、实现和验证的工程任务。Anthropic 披露，早期版本的一组 Agent 将关键服务从 Python 迁至 Rust，迁移后的服务启动约快 26 倍。</p><span class="feature-evidence">厂商个案 · 服务启动速度</span></article>
+<article class="feature"><div class="feature-index"><span>02</span><span aria-hidden="true">↗</span></div><h3>科学推理与形式化验证</h3><p>Anthropic 报告，一组约 1,000 个 Fable 5.2 Agent 在 30 小时内完成费马大定理的形式化。这个案例同时体现了任务拆分、并行协作与机器验收的价值。</p><span class="feature-evidence">厂商个案 · 多 Agent 协作</span></article>
+<article class="feature"><div class="feature-index"><span>03</span><span aria-hidden="true">↗</span></div><h3>视觉理解与电脑操作</h3><p>无工具图表识别从 44.8% 升到 73.4%。在 OSWorld 2.1 部分离线任务中，Fable 5.2 得 89.3%，比 Opus 5.5 高 2.1 个百分点。</p><span class="feature-evidence">官方测评 · 指定测试配置</span></article>
+        </div>
+        <div class="note"><span class="tag">安全策略</span><p>Anthropic 早期测试观察到，Fable 5.2 的拦截次数比 5.1 少约 55%。涉及高风险网络安全或生物内容时，部分请求仍会由 Opus 4.8 或 Opus 5 接手。</p></div>
+        <p class="source-line"><a class="external" href="https://www.anthropic.com/claude-fable-and-mythos-5-2" target="_blank" rel="noreferrer">Anthropic 官方公告与系统卡入口<span aria-hidden="true">↗</span></a></p>
+
+        <div class="timeline-head"><div><p class="micro">THREE GENERATIONS</p><h3>三代 Fable 怎么走到这里</h3></div><span class="tag">ARC-AGI-2 / 半私有集 / Max</span></div>
+        <ol class="timeline"><li class=""><time datetime="2026-06-09">2026.06.09</time><h4>Fable 5</h4><strong>89.2%</strong><p>Fable 与 Mythos 系列同日亮相，瞄准可持续数天的复杂任务。</p><div><span>$10 / $50 / MTok</span><a class="external" href="https://arcprize.org/results/anthropic-claude-fable-5" target="_blank" rel="noreferrer">ARC 结果<span aria-hidden="true">↗</span></a></div></li>
+<li class=""><time datetime="2026-09-01">2026.09.01</time><h4>Fable 5.1</h4><strong>90.0%</strong><p>强化代码、知识工作和科研能力，标准输入与输出单价保持原水平。</p><div><span>$10 / $50 / MTok</span><a class="external" href="https://arcprize.org/results/anthropic-claude-fable-5-1" target="_blank" rel="noreferrer">ARC 结果<span aria-hidden="true">↗</span></a></div></li>
+<li class="current"><time datetime="2026-11-09">2026.11.09</time><h4>Fable 5.2</h4><strong>92.5%</strong><p>编码、推理、视觉同步升级，加入 Fast mode，标准价下调 20%。</p><div><span>$8 / $40 / MTok</span><a class="external" href="https://arcprize.org/results/anthropic-claude-fable-5-2" target="_blank" rel="noreferrer">ARC 结果<span aria-hidden="true">↗</span></a></div></li></ol>
+        <p class="small timeline-note">按三代各自的 Max 档成绩比较，5.2 较 5.1 提升 2.5 个百分点。5.2 在 XHigh 档另达 93.8%，属于另一档配置。价格为标准输入 / 输出单价。</p>
+      </section>
+
+      <section id="benchmarks" class="section section-tinted">
+        <div class="shell">
+          <div class="section-heading"><div class="section-marker"><span>02</span><span>BENCHMARK LAB</span></div><div><h2>哪些能力进步最大？</h2><p>在 Anthropic 的发布测评中，图表理解、科学任务和复杂工程都有明显增幅。选择测试分类，查看两代 Fable 与 Opus 5.5 的并列成绩。</p></div></div>
+          <div class="benchmark">
+      <div class="chart-toolbar"><div class="segments" aria-label="筛选测评分类" data-benchmark-filters hidden><button type="button" data-group="编程与工作流" aria-pressed="false">编程与工作流</button><button type="button" data-group="推理与研究" aria-pressed="false">推理与研究</button><button type="button" data-group="视觉与操作" aria-pressed="false">视觉与操作</button></div><div class="legend"><span><i class="series-0"></i>Fable 5.2</span><span><i class="series-1"></i>Fable 5.1</span><span><i class="series-2"></i>Opus 5.5</span></div></div>
+      <div class="chart-rows" aria-live="polite"><div class="chart-row" data-benchmark-group="编程与工作流"><div class="chart-label"><strong>FrontierCode 2.0</strong><span>代码改动能否达到开源维护者接受的标准</span><small>两代 Fable 均使用 XHigh</small></div><div class="bars" role="img" aria-label="Fable 5.2 49.1%，Fable 5.1 32.4%，Opus 5.5 45.5%"><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-0" style="width:49.1%"></i></div><span>49.1%</span></div><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-1" style="width:32.4%"></i></div><span>32.4%</span></div><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-2" style="width:45.5%"></i></div><span>45.5%</span></div></div><div class="delta">+16.7 <span>pp</span></div></div>
+<div class="chart-row" data-benchmark-group="编程与工作流"><div class="chart-label"><strong>FrontierSWE v2</strong><span>代理式软件工程</span></div><div class="bars" role="img" aria-label="Fable 5.2 69.9%，Fable 5.1 56.3%，Opus 5.5 62.3%"><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-0" style="width:69.9%"></i></div><span>69.9%</span></div><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-1" style="width:56.3%"></i></div><span>56.3%</span></div><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-2" style="width:62.3%"></i></div><span>62.3%</span></div></div><div class="delta">+13.6 <span>pp</span></div></div>
+<div class="chart-row" data-benchmark-group="编程与工作流"><div class="chart-label"><strong>AutomationBench</strong><span>企业业务流程自动化</span></div><div class="bars" role="img" aria-label="Fable 5.2 51.4%，Fable 5.1 31.4%，Opus 5.5 42.5%"><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-0" style="width:51.4%"></i></div><span>51.4%</span></div><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-1" style="width:31.4%"></i></div><span>31.4%</span></div><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-2" style="width:42.5%"></i></div><span>42.5%</span></div></div><div class="delta">+20.0 <span>pp</span></div></div>
+<div class="chart-row" data-benchmark-group="编程与工作流"><div class="chart-label"><strong>WANDR</strong><span>代理式搜索与资料收集（宽松计分）</span></div><div class="bars" role="img" aria-label="Fable 5.2 82.1%，Fable 5.1 68.7%，Opus 5.5 72.3%"><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-0" style="width:82.1%"></i></div><span>82.1%</span></div><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-1" style="width:68.7%"></i></div><span>68.7%</span></div><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-2" style="width:72.3%"></i></div><span>72.3%</span></div></div><div class="delta">+13.4 <span>pp</span></div></div>
+<div class="chart-row" data-benchmark-group="编程与工作流"><div class="chart-label"><strong>Remote Labor Index</strong><span>完成可交付的远程知识工作</span><small>Fable 5.2 为 High</small></div><div class="bars" role="img" aria-label="Fable 5.2 41.3%，Fable 5.1 17.9%，Opus 5.5 21.3%"><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-0" style="width:41.3%"></i></div><span>41.3%</span></div><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-1" style="width:17.9%"></i></div><span>17.9%</span></div><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-2" style="width:21.3%"></i></div><span>21.3%</span></div></div><div class="delta">+23.4 <span>pp</span></div></div>
+<div class="chart-row" data-benchmark-group="推理与研究"><div class="chart-label"><strong>Terminal-Bench-Science 0.1</strong><span>借助终端进行科学研究</span></div><div class="bars" role="img" aria-label="Fable 5.2 74.6%，Fable 5.1 52.6%，Opus 5.5 58.7%"><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-0" style="width:74.6%"></i></div><span>74.6%</span></div><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-1" style="width:52.6%"></i></div><span>52.6%</span></div><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-2" style="width:58.7%"></i></div><span>58.7%</span></div></div><div class="delta">+22.0 <span>pp</span></div></div>
+<div class="chart-row" data-benchmark-group="推理与研究"><div class="chart-label"><strong>Humanity’s Last Exam</strong><span>跨学科专家题（可用工具）</span></div><div class="bars" role="img" aria-label="Fable 5.2 74.2%，Fable 5.1 65.6%，Opus 5.5 67.7%"><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-0" style="width:74.2%"></i></div><span>74.2%</span></div><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-1" style="width:65.6%"></i></div><span>65.6%</span></div><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-2" style="width:67.7%"></i></div><span>67.7%</span></div></div><div class="delta">+8.6 <span>pp</span></div></div>
+<div class="chart-row" data-benchmark-group="视觉与操作"><div class="chart-label"><strong>Chartography</strong><span>图表识别（无工具）</span></div><div class="bars" role="img" aria-label="Fable 5.2 73.4%，Fable 5.1 44.8%，Opus 5.5 64.4%"><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-0" style="width:73.4%"></i></div><span>73.4%</span></div><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-1" style="width:44.8%"></i></div><span>44.8%</span></div><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-2" style="width:64.4%"></i></div><span>64.4%</span></div></div><div class="delta">+28.6 <span>pp</span></div></div>
+<div class="chart-row" data-benchmark-group="视觉与操作"><div class="chart-label"><strong>OSWorld 2.1</strong><span>电脑操作（部分离线任务）</span></div><div class="bars" role="img" aria-label="Fable 5.2 89.3%，Fable 5.1 83.5%，Opus 5.5 87.2%"><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-0" style="width:89.3%"></i></div><span>89.3%</span></div><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-1" style="width:83.5%"></i></div><span>83.5%</span></div><div class="bar" aria-hidden="true"><div class="bar-track"><i class="series-2" style="width:87.2%"></i></div><span>87.2%</span></div></div><div class="delta">+5.8 <span>pp</span></div></div></div>
+      <div class="chart-foot"><span>条形刻度 0–100%。右列为 5.2 相对 5.1 的百分点差（pp）。</span><span>共 9 项测评。</span></div>
+    </div>
+          <p class="source-line">数据口径为 Anthropic 发布测评，默认使用各模型最高可用 effort，例外已标注。<a class="external" href="https://www.anthropic.com/claude-fable-and-mythos-5-2" target="_blank" rel="noreferrer">原始测评与方法<span aria-hidden="true">↗</span></a></p>
+
+          <div class="analysis-grid">
+            <article class="insight blue">
+              <p class="micro">COST AT SIMILAR ACCURACY</p><h3>接近 Opus 顶档时，单位任务可以更便宜</h3>
+              <div class="insight-numbers"><div><strong>45.3%</strong><span>Fable 5.2 · High</span></div><div><strong>45.5%</strong><span>Opus 5.5 · Max</span></div></div>
+              <p>在 Anthropic 的 FrontierCode 2.0 成本曲线上，Fable 5.2 High 的每任务成本约为 Opus 5.5 Max 的一半。这个结论对应这组配置和任务。</p>
+            </article>
+            <article class="insight white">
+              <p class="micro">INDEPENDENT / ARC PRIZE</p><h3>同一模型，换 harness 后的分差</h3>
+              <div class="insight-numbers"><div><strong>79.3%</strong><span>Standard · High</span></div><div><strong>97.7%</strong><span>Provider Adapter · High</span></div></div>
+              <p>ARC-AGI-3 半私有集上，两种运行框架都用 High。Provider Adapter 会在请求间保留不透明推理状态，并对长对话做压缩。这两项分数都来自 Fable 5.2。</p>
+              <p class="source-line"><a class="external" href="https://arcprize.org/results/anthropic-claude-fable-5-2" target="_blank" rel="noreferrer">ARC Prize 验证结果<span aria-hidden="true">↗</span></a></p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="lineup" class="section shell">
+        <div class="section-heading"><div class="section-marker"><span>03</span><span>CLAUDE LINEUP</span></div><div><h2>Claude 家族怎么选？</h2><p>Opus 5.5 可以作为复杂开发的起点。对 Opus 高 effort 仍难以完成的任务，再验证 Fable 的通过率、耗时与任务成本。</p></div></div>
+        <div class="table-wrap" role="region" aria-label="Claude 模型规格横评" tabindex="0">
+          <table class="model-table"><thead><tr><th scope="col">模型</th><th scope="col">更适合的任务</th><th scope="col">输入 / 输出<br/>USD / MTok</th><th scope="col">官方相对延迟</th><th scope="col">API 默认 effort</th></tr></thead>
+            <tbody><tr class="featured-row"><th scope="row">Fable 5.2<code>claude-fable-5-2</code></th><td>高难度工程、开放式研究、跨小时 Agent</td><td class="tabular price-cell">$8 / $40</td><td>中等</td><td>High</td></tr>
+<tr class=""><th scope="row">Fable 5.1<code>claude-fable-5-1</code></th><td>上一代，作为升级回归基线</td><td class="tabular price-cell">$10 / $50</td><td>较慢</td><td>High</td></tr>
+<tr class=""><th scope="row">Opus 5.5<code>claude-opus-5-5</code></th><td>日常复杂编码与知识工作</td><td class="tabular price-cell">$4 / $20</td><td>中等</td><td>Medium</td></tr>
+<tr class=""><th scope="row">Sonnet 5.5<code>claude-sonnet-5-5</code></th><td>常规开发、交互式 Agent、批量子任务</td><td class="tabular price-cell">$2 / $10</td><td>快</td><td>High</td></tr>
+<tr class=""><th scope="row">Haiku 5.5<code>claude-haiku-5-5</code></th><td>高吞吐分类、路由和抽取</td><td class="tabular price-cell">$0.10 / $0.50 起</td><td>最快</td><td>Medium</td></tr>
+<tr class=""><th scope="row">Mythos 5.2<code>claude-mythos-5-2</code></th><td>同底座，主要面向经验证的组织</td><td class="tabular price-cell">$8 / $40</td><td>与 Fable 同规格</td><td>High</td></tr></tbody>
+          </table>
+        </div>
+        <p class="source-line">表中模型均为 1M 上下文、128K 最大输出。Haiku 5.5 单次请求的提示超过 100K tokens 时，标准价为 $0.50 / $2.50。<a class="external" href="https://platform.claude.com/docs/en/models/overview" target="_blank" rel="noreferrer">官方模型矩阵<span aria-hidden="true">↗</span></a><a class="external" href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noreferrer">API 定价<span aria-hidden="true">↗</span></a></p>
+        <div class="selection"><p class="micro">AGENT ROUTING PATTERN</p><h3>让昂贵模型处理最难的决策</h3><div class="routing"><div><strong>Haiku / Sonnet</strong><span>分类、抽取、整理线索</span></div><span aria-hidden="true">→</span><div><strong>Opus</strong><span>执行常规复杂任务</span></div><span aria-hidden="true">→</span><div><strong>Fable</strong><span>疑难升级、技术路线、复核</span></div></div><p>一种可测试的分工方式。Fable 也可充当 Advisor，为较轻量模型提供建议，或作为 Orchestrator 委派子任务。</p><p class="source-line"><a class="external" href="https://www.anthropic.com/claude-fable-and-mythos-5-2" target="_blank" rel="noreferrer">官方角色说明<span aria-hidden="true">↗</span></a></p></div>
+      </section>
+
+      <section id="pricing" class="section section-tinted">
+        <div class="shell">
+          <div class="section-heading"><div class="section-marker"><span>04</span><span>PRICE & SPEED</span></div><div><h2>定价更低，实际任务要花多少？</h2><p>Fable 5.2 比 5.1 便宜 20%，标准 token 单价仍是 Opus 5.5 的两倍。结合思考档位和实际 token 用量，再估算总成本。</p></div></div>
+          <div class="pricing-grid">
+            <div class="pricing-cards">
+              <article class="price-card"><span class="number">01</span><div><h3>标准</h3><p>同步 API 基础费率</p></div><div class="price-card-amount"><strong>$8 / $40</strong><span>输入 / 输出 · 每百万 tokens</span></div></article>
+<article class="price-card"><span class="number">02</span><div><h3>Fast mode</h3><p>标准价的 2 倍，官方称生成吞吐最高 2.5 倍</p></div><div class="price-card-amount"><strong>$16 / $80</strong><span>输入 / 输出 · 每百万 tokens</span></div></article>
+<article class="price-card"><span class="number">03</span><div><h3>Batch</h3><p>异步批处理，基础单价为标准价的一半</p></div><div class="price-card-amount"><strong>$4 / $20</strong><span>输入 / 输出 · 每百万 tokens</span></div></article>
+              <div class="cache-note"><strong>提示缓存</strong><span>命中 $0.20 / MTok · 5 分钟写入 $10 / MTok · 1 小时写入 $16 / MTok。</span></div>
+              <p class="source-line"><a class="external" href="https://platform.claude.com/docs/en/models/fable-5-2/whats-new-fable-5-2" target="_blank" rel="noreferrer">5.2 官方费率<span aria-hidden="true">↗</span></a><a class="external" href="https://platform.claude.com/docs/en/build-with-claude/fast-mode" target="_blank" rel="noreferrer">Fast mode 说明<span aria-hidden="true">↗</span></a></p>
+            </div>
+            <div class="calculator" data-calculator>
+      <div class="calculator-head"><div><p class="micro">API COST ESTIMATOR</p><h3>每次请求要花多少？</h3></div><span class="tag">USD</span></div>
+      <div class="segments" aria-label="API 计费模式"><button type="button" data-input-rate="8" data-output-rate="40" data-mode="标准" data-note="同步 API 基础费率" aria-pressed="true">标准</button><button type="button" data-input-rate="16" data-output-rate="80" data-mode="Fast mode" data-note="标准价的 2 倍，官方称生成吞吐最高 2.5 倍" aria-pressed="false">Fast mode</button><button type="button" data-input-rate="4" data-output-rate="20" data-mode="Batch" data-note="异步批处理，基础单价为标准价的一半" aria-pressed="false">Batch</button></div>
+      <div class="calculator-inputs">
+        <label>输入 tokens<input data-token-input type="number" min="0" max="1000000" step="1" inputmode="numeric" value="100000"></label>
+        <label>输出 tokens<input data-token-output type="number" min="0" max="128000" step="1" inputmode="numeric" value="10000"></label>
+      </div>
+      <div class="calculator-total" aria-live="polite"><div><span>Fable 5.2 · <b data-mode-label>标准</b></span><strong data-fable-cost>$1.20</strong></div><div><span>Opus 5.5 · 标准</span><strong data-opus-cost>$0.60</strong></div></div>
+      <p class="small"><span data-mode-note>同步 API 基础费率</span>。填入全部计费输出（含推理 tokens）。估算使用基础费率，缓存、工具和地区费用另计。</p>
+      <p class="small" data-limit-note hidden>请检查各输入框的上限。单次请求的输入与输出合计须适合模型的上下文窗口。</p>
+    </div>
+          </div>
+          <div id="speed" class="speed-head"><div><p class="micro">INDEPENDENT SNAPSHOT / 2026.11.10</p><h3>生成速度、首答和任务耗时</h3></div><span class="tag">Artificial Analysis · Max</span></div>
+          <div class="table-wrap" role="region" aria-label="Artificial Analysis 速度和成本快照" tabindex="0">
+            <table class="model-table speed-table"><thead><tr><th scope="col">模型 / 测评来源</th><th scope="col">AA 指数</th><th scope="col">输出速度<br/>tok/s</th><th scope="col">首个答案 token<br/>秒</th><th scope="col">指数每任务<br/>分钟</th><th scope="col">指数每任务<br/>USD</th></tr></thead>
+              <tbody><tr class="featured-row"><th scope="row"><a class="external" href="https://artificialanalysis.ai/models/claude-fable-5-2" target="_blank" rel="noreferrer">Fable 5.2<span aria-hidden="true">↗</span></a></th><td>65</td><td>98</td><td>215.95</td><td>46.4</td><td>$26.54</td></tr>
+<tr class=""><th scope="row"><a class="external" href="https://artificialanalysis.ai/models/claude-fable-5-1" target="_blank" rel="noreferrer">Fable 5.1<span aria-hidden="true">↗</span></a></th><td>49</td><td>87</td><td>165.02</td><td>22.5</td><td>$12.99</td></tr>
+<tr class=""><th scope="row"><a class="external" href="https://artificialanalysis.ai/models/claude-opus-5-5" target="_blank" rel="noreferrer">Opus 5.5<span aria-hidden="true">↗</span></a></th><td>59</td><td>115</td><td>371.32</td><td>25.2</td><td>$10.04</td></tr>
+<tr class=""><th scope="row"><a class="external" href="https://artificialanalysis.ai/models/claude-sonnet-5-5" target="_blank" rel="noreferrer">Sonnet 5.5<span aria-hidden="true">↗</span></a></th><td>55</td><td>152</td><td>262.46</td><td>31.2</td><td>$10.02</td></tr>
+<tr class=""><th scope="row"><a class="external" href="https://artificialanalysis.ai/models/claude-haiku-5-5" target="_blank" rel="noreferrer">Haiku 5.5<span aria-hidden="true">↗</span></a></th><td>36</td><td>254</td><td>180.43</td><td>14.8</td><td>$0.41</td></tr></tbody>
+            </table>
+          </div>
+          <div class="speed-explain"><p><strong>官方口径。</strong>相对 5.1，标准生成吞吐最高提升 30%。Fast mode 对比本代标准模式，最高可达 2.5 倍吞吐。</p><p><strong>第三方快照。</strong>在 AA 的 Max 配置中，5.2 相比 5.1 为 98 对 87 tok/s，但首答和指数每任务都更久。指数任务成本按 AA 测试集加权，吞吐和延迟也会随端点变化。</p></div>
+          <p class="small">AA Intelligence Index v5.0.1。Fable、Opus 和 Sonnet 为 Max / Default Fallback，Haiku 为 Max。首个答案 token 指答案开始出现的时间，可能包含等待推理的时间。表内是同日查阅的页面快照，各模型的端点数据可能随时间刷新。</p>
+        </div>
+      </section>
+
+      <section id="developer" class="section shell">
+        <div class="section-heading"><div class="section-marker"><span>05</span><span>DEVELOPER NOTES</span></div><div><h2>从 5.1 升级，先检查这四处</h2><p>Claude API 使用 <code>claude-fable-5-2</code>。自适应思考始终开启，API 默认 High，Claude 应用和 Claude Code 默认 Medium。</p></div></div>
+        <div class="developer-grid">
+          <div class="accordion"><details open><summary><span>01</span>历史前缀检查覆盖所有账号<span class="accordion-icon" aria-hidden="true"></span></summary><p>如果请求回传历史 thinking blocks，system、tools 或此前消息一旦被改动，默认可能返回 400。自研 harness 要检查裁剪、压缩与重放逻辑，优先让历史只追加。</p></details>
+<details><summary><span>02</span>向下切模型会丢失 5.2 的思考块<span class="accordion-icon" aria-hidden="true"></span></summary><p>只有 Fable 5.2 与 Mythos 5.2 能读取这一代生成的 thinking blocks。切换到 Opus 5.5 等模型时，API 会在传给模型前丢弃不兼容的块。</p></details>
+<details><summary><span>03</span>Computer Use 更新工具版本<span class="accordion-icon" aria-hidden="true"></span></summary><p>改用 computer_toolset_20260801。旧版 computer_20251124 在多数平台返回 400，Amazon Bedrock 是例外。</p></details>
+<details><summary><span>04</span>Advisor 与执行模型一起升级<span class="accordion-icon" aria-hidden="true"></span></summary><p>Fable 5.2 作为 executor 时，Advisor 必须选 Fable 5.2 或 Mythos 5.2。更改工具定义时，官方建议从新会话开始。</p></details></div>
+          <aside class="developer-aside"><p class="micro">GET STARTED</p><h3>可用入口</h3><p>Fable 5.2 已在 Claude API 上线，也可通过 Claude Code 和官方列出的 AWS、Google Cloud 与 Microsoft 渠道使用。Fast mode 支持范围按接入平台核对。</p><p>Mythos 5.2 主要面向 Anthropic 验证计划覆盖的组织。企业用户也可通过 Claude Security 使用相关能力。</p><a class="external" href="https://platform.claude.com/docs/en/models/fable-5-2/overview" target="_blank" rel="noreferrer">模型文档<span aria-hidden="true">↗</span></a><a class="external" href="https://platform.claude.com/docs/en/models/fable-5-2/whats-new-fable-5-2" target="_blank" rel="noreferrer">完整迁移指南入口<span aria-hidden="true">↗</span></a></aside>
+        </div>
+      </section>
+
+      <section id="sources" class="sources">
+        <div class="shell">
+          <div class="section-heading"><div class="section-marker"><span>06</span><span>SOURCEBOOK</span></div><div><h2>数据与出处</h2><p>资料核对日期为 2026 年 11 月 10 日（北京时间）。官方评测、第三方实测、产品个案在页面上分别标注。</p></div></div>
+          <div class="sources-grid">
+            <div><h3>官方发布与接入</h3><a class="external" href="https://www.anthropic.com/claude-fable-and-mythos-5-2" target="_blank" rel="noreferrer">5.2 发布公告与系统卡入口<span aria-hidden="true">↗</span></a><a class="external" href="https://www.anthropic.com/claude-fable-and-mythos-5-1" target="_blank" rel="noreferrer">5.1 发布公告<span aria-hidden="true">↗</span></a><a class="external" href="https://www.anthropic.com/news/claude-fable-5-mythos-5" target="_blank" rel="noreferrer">Fable 5 首发公告<span aria-hidden="true">↗</span></a><a class="external" href="https://platform.claude.com/docs/en/models/fable-5-2/whats-new-fable-5-2" target="_blank" rel="noreferrer">5.2 变更与迁移<span aria-hidden="true">↗</span></a></div>
+            <div><h3>规格与计费</h3><a class="external" href="https://platform.claude.com/docs/en/models/overview" target="_blank" rel="noreferrer">Claude 系列模型总览<span aria-hidden="true">↗</span></a><a class="external" href="https://platform.claude.com/docs/en/models/fable-5-2/overview" target="_blank" rel="noreferrer">Fable 5.2 模型规格<span aria-hidden="true">↗</span></a><a class="external" href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noreferrer">Claude API 价格表<span aria-hidden="true">↗</span></a><a class="external" href="https://platform.claude.com/docs/en/build-with-claude/fast-mode" target="_blank" rel="noreferrer">Fast mode 价格与支持<span aria-hidden="true">↗</span></a></div>
+            <div><h3>第三方测评</h3><a class="external" href="https://artificialanalysis.ai/models/claude-fable-5-2" target="_blank" rel="noreferrer">Artificial Analysis · Fable 5.2<span aria-hidden="true">↗</span></a><a class="external" href="https://artificialanalysis.ai/models/claude-fable-5-1" target="_blank" rel="noreferrer">Artificial Analysis · Fable 5.1<span aria-hidden="true">↗</span></a><a class="external" href="https://arcprize.org/results/anthropic-claude-fable-5-2" target="_blank" rel="noreferrer">ARC Prize · Fable 5.2<span aria-hidden="true">↗</span></a><a class="external" href="https://arcprize.org/results/anthropic-claude-fable-5-1" target="_blank" rel="noreferrer">ARC Prize · Fable 5.1<span aria-hidden="true">↗</span></a></div>
+          </div>
+          <footer><a class="brand" href="#top"><img src="favicon.svg" width="34" height="34" alt=""><span>模型观察<small>MODEL FIELD NOTES</small></span></a><p>Claude Fable 5.2 发布专题 · 独立整理</p><a href="#top">回到顶部 ↑</a></footer>
+        </div>
+      </section>
+    </main>
+</body>
+</html>

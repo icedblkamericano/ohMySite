@@ -1,0 +1,90 @@
+<!doctype html>
+<html data-oh-page="agent-atlas" data-oh-kind="editorial" lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f8f3">
+  <meta name="description" content="从工具选型、Harness 和团队协作，到项目原型与模型研究。">
+  <title>Agent 工程地图 · ohMySite 专题总览</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./inventory.js"></script>
+  <script defer src="./anatomy.js"></script>
+  <script defer src="./atlas.js"></script>
+<link rel="canonical" href="https://ohmysite.icedblkamericano.chatgpt.site/specials/agent-atlas/index.html">
+<link rel="stylesheet" href="/assets/ohmysite.css">
+</head>
+<body>
+
+<a class="skip" href="#main">跳到正文</a>
+<div class="oh-shell"><div class="oh-shell-inner">
+  <a class="oh-logo" href="/index.html" aria-label="ohMySite 首页"><span aria-hidden="true">o.</span>ohMySite</a>
+  <nav class="oh-links" aria-label="主导航"><a href="/index.html">文章</a><a href="/topics.html" aria-current="page">专题</a><a href="/projects.html">项目</a><a href="/about.html">关于</a></nav>
+  <a class="oh-github" href="/about.html#resources">资料</a>
+</div></div>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Agent 工程地图</a>
+    <nav aria-label="站内导航"><a href="#routes">阅读路线</a><a href="/discussions/agent-directions.html">Agent 的发展方向</a><a href="#source-analysis" data-source-analysis>源码拆解</a><a href="#connections">专题之间</a></nav>
+    <span class="access">ohMySite 专题</span>
+  </div>
+</header>
+<main id="main">
+  <section id="top" class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>Agent<br>工程地图<span>。</span></h1>
+        <p class="lead">从工具选型和运行原理，走到团队协作与项目实践。模型研究沿着另一条路线，回答能力怎么比较。</p>
+        <div class="actions"><a class="btn primary" href="#routes">按路线探索</a><a class="btn outline" href="#source-analysis" data-source-analysis>浏览源码拆解</a></div>
+        <div class="counts" aria-label="专题数量"><span><strong id="total-count">10</strong> 个专题</span><span><strong id="public-count">3</strong> 条路线</span><span><strong id="private-count">3</strong> 个分类</span></div>
+      </div>
+      <figure class="map" aria-label="Agent 工程阅读路线">
+        <figcaption><span class="map-dot" aria-hidden="true"></span> 从工具到工程 <small>推荐阅读路线</small></figcaption>
+        <div class="map-body">
+          <a class="map-stop" href="#hub-fieldguide"><span class="pin" aria-hidden="true"></span><span><strong>工具选型</strong><small>Agent 工具实战导览</small></span></a>
+          <a class="map-stop" href="#hub-harness"><span class="pin" aria-hidden="true"></span><span><strong>单 Agent 执行</strong><small>Claude Code · Codex · DeepSeek Harness</small></span></a>
+          <a class="map-stop accent" href="#hub-multica"><span class="pin" aria-hidden="true"></span><span><strong>团队调度与交接</strong><small>Multica · Issue / Run / Runtime</small></span></a>
+          <a class="map-stop" href="#hub-panel"><span class="pin" aria-hidden="true"></span><span><strong>工程实践</strong><small>ohMyWorkPanel · domain-knowledge</small></span></a>
+        </div>
+      </figure>
+    </div>
+  </section>
+  <section id="routes" class="wrap section">
+    <div class="heading"><div><p class="section-label">阅读路线</p><h2>从问题出发</h2></div><p>每条路线串起几篇站内专题，并说明各自解决的问题。</p></div>
+    <div class="route-tabs" role="tablist" aria-label="阅读路线">
+      <button id="route-system" type="button" role="tab" aria-selected="true" aria-controls="route-panel" data-route="system">从工具到平台</button>
+      <button id="route-workbench" type="button" role="tab" aria-selected="false" aria-controls="route-panel" tabindex="-1" data-route="workbench">从设计到仓库</button>
+      <button id="route-research" type="button" role="tab" aria-selected="false" aria-controls="route-panel" tabindex="-1" data-route="research">怎么看模型进步</button>
+    </div>
+    <div id="route-panel" class="route-panel" role="tabpanel" aria-labelledby="route-system" tabindex="0">
+      <noscript>请开启 JavaScript 以切换阅读路线并筛选专题。</noscript>
+    </div>
+  </section>
+  <section id="catalog" class="catalog section">
+    <div class="wrap">
+      <div class="heading"><div><p class="section-label">专题目录</p><h2>全部专题</h2></div><p>专题、原型和研究都可以直接在 ohMySite 阅读和体验。</p></div>
+      <div class="filters">
+        <div class="filter-row" role="group" aria-label="按主题筛选">
+          <button type="button" aria-pressed="true" data-access="all">全部</button>
+          <button type="button" aria-pressed="false" data-access="architecture">源码与工具</button>
+          <button type="button" aria-pressed="false" data-access="projects">作品与项目</button>
+          <button type="button" aria-pressed="false" data-access="research">模型与研究</button>
+        </div>
+        <label class="search"><span class="search-icon" aria-hidden="true"></span><input id="search" type="search" aria-label="搜索专题" placeholder="搜索名称、主题或关键词" autocomplete="off"></label>
+      </div>
+      <p class="result-count" id="result-count" role="status"></p>
+      <div id="catalog-content"><noscript><p>请开启 JavaScript 以查看源码拆解目录。</p></noscript></div>
+    </div>
+  </section>
+  <section id="connections" class="wrap section">
+    <div class="heading"><div><p class="section-label">专题之间</p><h2>哪些可以串联</h2></div><p>把原理拆解、项目实践与演示按各自的用途串起来。</p></div>
+    <div class="decisions">
+      <article><span class="decision-tag">作品集</span><h3>公开入口讲项目贡献</h3><p>作品集负责介绍你做了什么，再引到协作工作台和知识飞轮。源码专题解释原理，并把自己的项目作为实践入口。</p><a href="#hub-portfolio">看作品集入口</a></article>
+      <article><span class="decision-tag">拆解系列</span><h3>统一工具、Harness 和平台的顺序</h3><p>工具导览回答怎么选。Harness 回答一个 Agent 怎么执行。Multica 回答团队怎么派单和交接。三篇可以按这个顺序互相推荐。</p><a href="#routes" data-open-route="system">看系统阅读路线</a></article>
+      <article><span class="decision-tag">小飞轮</span><h3>给三个入口标明用途</h3><p>Knowledge Flywheel 讲生成和反馈闭环，知识工作台展示交互方案，仓库前端预览用于审阅实现。保留一组关联入口就能看清演进。</p><a href="#routes" data-open-route="workbench">看小飞轮路线</a></article>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><strong>Agent 工程地图</strong><span>专题快照 · 2026-12-03</span><a href="#top">回到顶部</a></div></footer>
+</body>
+</html>

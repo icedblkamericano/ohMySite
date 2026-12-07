@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f9f5">
+  <meta name="description" content="用一次修复任务，比较 Claude Code、Codex 和 DeepSeek Harness 如何组织模型、工具与会话。">
+  <meta property="og:title" content="拆解三种 Coding Agent 的 Harness · ohMySite">
+  <meta property="og:description" content="用一次修复任务，比较 Claude Code、Codex 和 DeepSeek Harness 如何组织模型、工具与会话。">
+  <meta property="og:url" content="https://ohmysite.icedblkamericano.chatgpt.site/posts/harness.html">
+  <title>拆解三种 Coding Agent 的 Harness · ohMySite</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../assets/ohmysite.css">
+  <script defer src="../blog.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="oh-shell"><div class="oh-shell-inner">
+  <a class="oh-logo" href="/index.html" aria-label="ohMySite 首页"><span aria-hidden="true">o.</span>ohMySite</a>
+  <nav class="oh-links" aria-label="主导航"><a href="/index.html" aria-current="page">文章</a><a href="/topics.html">专题</a><a href="/projects.html">项目</a><a href="/about.html">关于</a></nav>
+  <a class="oh-github" href="/about.html#resources">资料</a>
+</div></div>
+<main id="main">
+<div class="wrap article-shell">
+  <div class="article-heading">
+    <a class="breadcrumb" href="../index.html#posts">文章</a>
+    <div class="row-meta"><span class="category">Agent 系统</span><time datetime="2026-11-09">2026.11.09</time><span>icedblkamericano</span></div>
+    <h1>拆解三种 Coding Agent 的 Harness</h1>
+    <p>用一次修复任务，比较 Claude Code、Codex 和 DeepSeek Harness 如何组织模型、工具与会话。</p>
+  </div>
+  
+  <div class="reader">
+    <aside class="toc"><nav aria-label="文章目录"><h2>本文目录</h2><ol><li><a href="#一次请求可能会采样多轮">一次请求可能会采样多轮</a></li><li><a href="#三种实现分别把扩展点放在哪里">三种实现分别把扩展点放在哪里</a></li><li><a href="#从单-agent-走到团队调度">从单 Agent 走到团队调度</a></li></ol></nav></aside>
+    <article class="prose">
+      <section class="inline-demo harness-entry" aria-labelledby="harness-full">
+  <h2 id="harness-full">完整拆解与交互演示</h2>
+  <p>在站内切换三种工具的执行链，也可以直接查看架构对比和逐条阅读笔记。</p>
+  <ul>
+    <li><a href="../specials/harness.html#loop">试走一遍执行链路</a></li>
+    <li><a href="../specials/harness.html#compare">查看架构对比</a></li>
+    <li><a href="../specials/harness.html#sources">展开站内阅读笔记</a></li>
+  </ul>
+</section>
+      <p>一条「修复导出字段顺序」的请求，通常会让编码 Agent
+读代码、修改实现、运行测试，再根据测试输出来决定下一步。让模型、文件系统、工具和会话共同完成这件事的运行层，通常叫作
+Harness。下面沿着同一个任务看 Claude Code、Codex 和 DeepSeek Harness
+怎么分工。</p>
+<h2 id="一次请求可能会采样多轮">一次请求可能会采样多轮</h2>
+<p>Harness
+先装配当前任务、系统约束、会话历史和可用工具，再向模型发出请求。模型可以直接回答，也可以提出一个读文件、改代码或运行测试的工具调用。Harness
+解析调用、应用执行策略，再把工具结果放回上下文。失败的回归测试也是下一轮采样的输入。一次用户请求因此可以跨多次模型调用。<a
+href="https://openai.com/index/unrolling-the-codex-agent-loop/">Codex
+Agent Loop</a></p>
+<figure class="article-figure"><figcaption>一次任务中的反馈循环</figcaption><ol class="diagram"><li><strong>组装上下文</strong><span>任务、历史、工具</span></li><li><strong>请求模型</strong><span>决定回复或调用工具</span></li><li><strong>执行工具</strong><span>应用执行策略</span></li><li><strong>回写结果</strong><span>继续采样或收尾</span></li></ol></figure>
+
+<h2 id="三种实现分别把扩展点放在哪里">三种实现分别把扩展点放在哪里</h2>
+<table>
+<thead>
+<tr class="header">
+<th>工具</th>
+<th>从哪里读懂它</th>
+<th>要关注的边界</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Claude Code</td>
+<td>官方文档给出的行为与 SDK 契约</td>
+<td>权限规则、工具 Hooks、沙箱和子代理</td>
+</tr>
+<tr class="even">
+<td>Codex</td>
+<td>Rust 执行内核和 App Server 协议</td>
+<td>Thread、Turn、Item，以及工具路由和会话记录</td>
+</tr>
+<tr class="odd">
+<td>DeepSeek Harness</td>
+<td>公开的 Agent Loop、工具和 Session 子系统</td>
+<td>Cordis 插件装配、作用域以及事件投影</td>
+</tr>
+</tbody>
+</table>
+<h3 id="claude-code-把团队规则接到工具生命周期">Claude Code
+把团队规则接到工具生命周期</h3>
+<p>官方把工作过程概括为收集上下文、采取行动和检查结果。工具参数形成后，<code>PreToolUse</code>
+提供介入点。工具执行后，按成功和失败进入相应的
+Hook。权限规则参与是否允许操作的判定，沙箱约束进程能访问的文件系统和网络。项目指令可通过
+<code>CLAUDE.md</code> 提供，恢复会话和回退文件则由不同机制处理。<a
+href="https://code.claude.com/docs/en/how-claude-code-works">工作方式</a>
+· <a href="https://code.claude.com/docs/en/hooks">Hooks</a></p>
+<h3 id="codex-让多端围绕-threadturn-和-item-协作">Codex 让多端围绕
+Thread、Turn 和 Item 协作</h3>
+<p>用 App Server 接入时，客户端向已有 Thread 发起一个
+Turn，并消费其间产出的 Item 与通知。Rust
+内核的执行循环负责继续采样或结束本轮，工具路由负责找到实现，适用的执行路径再经审批与沙箱策略。UI
+可以通过协议呈现增量事件，把同一执行内核接入不同客户端。<a
+href="https://github.com/openai/codex/blob/main/codex-rs/app-server/README.md">App
+Server</a> · <a
+href="https://github.com/openai/codex/blob/main/codex-rs/core/src/session/turn.rs">Turn
+执行入口</a></p>
+<h3 id="deepseek-harness-用事件投影还原模型视图">DeepSeek Harness
+用事件投影还原模型视图</h3>
+<p>公开实现把 Agent 驱动、工具和 Session 能力放在不同子系统中。驱动执行
+Turn 和
+Step，根据作用域解析工具，再把模型输出和工具结果追加到会话事件。模型下一步看到的历史来自对这些事件的投影。理解插件装配与作用域，才能知道本次运行实际用了哪套实现。<a
+href="https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/core/agent-loop/src/agent.ts">Agent
+Loop</a> · <a
+href="https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/subsystems/core.md">核心子系统</a></p>
+<h2 id="从单-agent-走到团队调度">从单 Agent 走到团队调度</h2>
+<p>Harness
+已经会跑一次代码修复。团队平台还要决定谁接单、在哪台机器执行、怎么等目录、失败后如何重领，以及结果交给谁。把这层问题放在
+Issue 和 Run 上，才能解释为什么同一张工单会有多轮 Agent
+执行，而业务验收继续由工单推进。可以接着读<a href="./multica.html">拆解
+Multica</a>。</p>
+<p>本文整理自 2026 年 11 月的技术专题。Claude Code
+按公开文档与契约解读，Codex 和 DeepSeek Harness
+仓库链接指向原专题所用的分支，后续可能移动。</p>
+
+      <div class="post-end"><p><a href="../specials/harness.html">打开完整专题</a></p><p class="read-next"><span>相关阅读</span><a href="./multica.html">从一轮工具执行到团队调度 · Multica</a></p></div>
+    </article>
+  </div>
+</div></main>
+<footer class="footer"><div class="wrap"><a href="../index.html" class="footer-logo">ohMySite<span>.</span></a><span>icedblkamericano · Agent 工程笔记</span><a href="../about.html">关于本站</a></div></footer>
+</body>
+</html>

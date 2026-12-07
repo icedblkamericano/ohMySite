@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f9f5">
+  <meta name="description" content="从 Thread、异构 CLI 适配器和流式消息，读多 Agent 接力、审核和人工介入。">
+  <meta property="og:title" content="Clowder AI · 拆解系列 · ohMySite">
+  <meta property="og:description" content="从 Thread、异构 CLI 适配器和流式消息，读多 Agent 接力、审核和人工介入。">
+  <meta property="og:url" content="https://ohmysite.icedblkamericano.chatgpt.site/anatomy/clowder-ai.html">
+  <title>Clowder AI · 拆解系列 · ohMySite</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../assets/ohmysite.css">
+  <script defer src="../blog.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="oh-shell"><div class="oh-shell-inner">
+  <a class="oh-logo" href="/index.html" aria-label="ohMySite 首页"><span aria-hidden="true">o.</span>ohMySite</a>
+  <nav class="oh-links" aria-label="主导航"><a href="/index.html">文章</a><a href="/topics.html" aria-current="page">专题</a><a href="/projects.html">项目</a><a href="/about.html">关于</a></nav>
+  <a class="oh-github" href="/about.html#resources">资料</a>
+</div></div>
+<main id="main">
+<div class="wrap article-shell">
+  <div class="article-heading">
+    <a class="breadcrumb" href="/topics.html#source-analysis">专题 / 源码与工具 / 源码拆解</a>
+    <div class="row-meta"><span class="category">拆解系列</span><span>Git 原稿与架构快照</span></div>
+    <h1>Clowder AI</h1>
+    <p>从 Thread、异构 CLI 适配器和流式消息，读多 Agent 接力、审核和人工介入。</p>
+  </div>
+  <div class="reader">
+    <aside class="toc"><nav aria-label="文章目录"><h2>本文目录</h2><ol><li><a href="#证据基线">证据基线</a></li><li><a href="#逻辑视图模型--cli--协作平台">逻辑视图：模型 → CLI →
+协作平台</a></li><li><a href="#开发视图从仓库工作区读边界">开发视图：从仓库工作区读边界</a></li><li><a href="#进程视图以-thread-为边界分派与交接">进程视图：以 Thread
+为边界分派与交接</a></li><li><a href="#1-场景与运维实现者交给审查者">＋1
+场景与运维：实现者交给审查者</a></li><li><a href="#从原稿延伸的设计取舍">从原稿延伸的设计取舍</a></li></ol></nav></aside>
+    <article class="prose"><h2 id="证据基线">证据基线</h2>
+<p>这篇根据 <a
+href="https://github.com/linlisWorkTeam/wpKnowledge/blob/fe5dd6565c0c1bfaa296db52f27d5ff2c7019a2b/knowledge/3.workpanel/%E8%B0%83%E7%A0%94/clowder-ai%E8%B0%83%E7%A0%94/01-clowder-origindesign.md">wpKnowledge
+的 Clowder AI 4+1 调研原稿（固定提交）</a> 重排，按 2026 年 8 月 23
+日快照读设计，不是对 <a
+href="https://github.com/zts212653/clowder-ai">Clowder AI 当前主分支</a>
+的验收。原稿同期还比较了协作平台、连接器演进、作者考虑和联合设计；下文提取可迁移的架构原则，不发布未核实的内部决策。</p>
+<h2 id="逻辑视图模型--cli--协作平台">逻辑视图：模型 → CLI →
+协作平台</h2>
+<p>模型做推理；各家 CLI
+包装模型、工具和执行过程；平台在更上层处理线程、角色、任务接力与审核。因此，统一选择某个供应商的模型，不能自动解决团队协作；反过来，平台也不需要重写每个
+CLI 的工具循环。角色配置（如原稿里的
+cat-template.json）与具体线程中的参与和状态分开。</p>
+<h2 id="开发视图从仓库工作区读边界">开发视图：从仓库工作区读边界</h2>
+<table>
+<thead>
+<tr class="header">
+<th>工作区</th>
+<th>阅读问题</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>api / shared</td>
+<td>哪些事件和类型跨越客户端边界，谁拥有路由与状态写入</td>
+</tr>
+<tr class="even">
+<td>web</td>
+<td>线程、消息、执行轨迹怎样呈现，哪个动作由人确认</td>
+</tr>
+<tr class="odd">
+<td>mcp-server</td>
+<td>Agent 怎样通过受控的工具入口参与团队工作</td>
+</tr>
+<tr class="even">
+<td>finance</td>
+<td>成本如何归集，与实际任务成功是否分开衡量</td>
+</tr>
+</tbody>
+</table>
+<p>读 CLI
+适配器时重点比较开始、流式事件、失败和结束的语义。统一消息外形是为了让上层能展示和决策，不表示各客户端有相同的退出、重连或恢复能力。</p>
+<h2 id="进程视图以-thread-为边界分派与交接">进程视图：以 Thread
+为边界分派与交接</h2>
+<p>在线程中提及角色后，平台把相应工作交给异构 CLI
+适配器，再把流式结果带回原线程。Review、SOP
+与合并门禁为后续行动保留约束，人工可以介入。在这条路径上至少要分清「收到消息」「CLI
+完成」「变更已经过复核」；任一层的成功都不能替另一层背书。</p>
+<h2
+id="物理视图客户端适配器运行处和持久状态不同">物理视图：客户端、适配器运行处和持久状态不同</h2>
+<p>原稿快照涉及 Next.js / Electron 客户端与 Redis、SQLite
+等状态面。部署时先确认客户端断开是否会影响执行，再确认哪一层能重建线程、哪一层只保存本机工作现场。原稿提及的
+F261（持久执行）与 F143（可托管
+Runtime）是当时的规格或演进方向，这里不写成已实现能力。</p>
+<h2 id="1-场景与运维实现者交给审查者">＋1
+场景与运维：实现者交给审查者</h2>
+<p>把一个补丁任务放在线程中，提及实现角色；收集实际分支、测试和运行输出，再由另一角色复核。若
+CLI
+已结束但没有可验收产物，保留线程证据并检查工作区，而不是直接进入合并。维护建议是按
+thread、运行和变更三个标识对账，分别演练 CLI
+断线、重复消息和审查拒绝。在没有验证恢复边界前，不把「重新触发任务」视为「从原现场恢复」。</p>
+<h2 id="从原稿延伸的设计取舍">从原稿延伸的设计取舍</h2>
+<ul>
+<li><strong>先统一外层契约，再决定统一执行器。</strong> 保留 CLI
+特性，不强迫所有适配器用同一种进程协议。</li>
+<li><strong>连接器不是调度器。</strong>
+让接入层负责规范化事件和能力，让上游平台决定何时转派或升级人工。</li>
+<li><strong>审核门禁落在可观察证据上。</strong>
+线程方便沟通，分支、测试和审查结果才能支撑合并决策。</li>
+</ul>
+</article>
+  </div>
+</div></main>
+<footer class="footer"><div class="wrap"><a href="../index.html" class="footer-logo">ohMySite<span>.</span></a><span>icedblkamericano · Agent 工程笔记</span><a href="../about.html">关于本站</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 442" font-family="Inter, Arial, sans-serif">
+<defs>
+  <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#eeebff"/><stop offset="1" stop-color="#ded6ff"/></linearGradient>
+  <linearGradient id="shell" x2="1" y2="1"><stop stop-color="#fdfaff"/><stop offset="1" stop-color="#f1ebff"/></linearGradient>
+  <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0v22" fill="none" stroke="#7759c1" stroke-opacity=".12"/></pattern>
+  <filter id="shadow" x="-25%" y="-25%" width="150%" height="165%"><feDropShadow dx="0" dy="16" stdDeviation="14" flood-color="#5030ac" flood-opacity=".17"/></filter>
+  <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="m0 0 6 3-6 3" fill="none" stroke="#8d6fe5" stroke-width="1.4"/></marker>
+</defs>
+<rect width="620" height="442" rx="28" fill="url(#bg)"/>
+<rect x="18" y="18" width="584" height="406" rx="16" fill="url(#grid)" stroke="#c9b9f4"/>
+<g fill="#6548ad" font-size="11" letter-spacing="2" font-weight="700"><text x="36" y="46">FIG. 01 / AGENT WORKFLOW</text><text x="36" y="402">TASK · TOOLS · RESULTS</text></g>
+<g fill="none" stroke="#b6a3eb"><ellipse cx="319" cy="221" rx="208" ry="135" transform="rotate(-17 319 221)" stroke-dasharray="4 6"/><ellipse cx="319" cy="221" rx="188" ry="149" transform="rotate(27 319 221)" stroke-opacity=".5"/><path d="M557 375v28m-14-14h28M62 89v18m-9-9h18M538 60v16m-8-8h16"/></g>
+<circle cx="469" cy="65" r="5" fill="#8b6ce4"/><circle cx="119" cy="335" r="4" fill="#8b6ce4"/><circle cx="557" cy="126" r="3" fill="#8b6ce4"/>
+<path d="M103 176h96m232 77h78m-177 81v34" stroke="#8d6fe5" stroke-width="2" stroke-dasharray="5 6" fill="none" marker-end="url(#arr)"/>
+<g filter="url(#shadow)">
+  <rect x="154" y="113" width="318" height="222" rx="18" fill="url(#shell)" stroke="#ac95eb"/>
+  <path d="M154 151h318" stroke="#d7c9f3"/>
+  <circle cx="174" cy="133" r="4" fill="#a082e9"/><circle cx="187" cy="133" r="4" fill="#c1acf6"/><circle cx="200" cy="133" r="4" fill="#dfd0fb"/>
+  <text x="220" y="137" fill="#63538f" font-size="11" font-weight="700" letter-spacing="2">AGENT RUNTIME</text>
+  <rect x="174" y="169" width="278" height="145" rx="12" fill="#211b38"/>
+  <rect x="193" y="189" width="30" height="30" rx="7" fill="#413366"/>
+  <path d="m201 198 5 6-5 6m9 0h5" fill="none" stroke="#d0bfff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="238" y="207" fill="#f5efff" font-size="13" font-weight="700">Agent Loop</text>
+  <path d="M193 231h240" stroke="#463963"/>
+  <rect x="193" y="248" width="72" height="34" rx="6" fill="#43356a"/><rect x="278" y="248" width="66" height="34" rx="6" fill="#43356a"/><rect x="357" y="248" width="76" height="34" rx="6" fill="#6445a9"/>
+  <g fill="#efe7ff" font-size="10" font-weight="700" text-anchor="middle"><text x="229" y="269">CONTEXT</text><text x="311" y="269">MODEL</text><text x="395" y="269">TOOLS</text></g>
+  <path d="M266 265h11m68 0h11m42 23v11H230v-11" fill="none" stroke="#ab91ee" stroke-width="1.5" marker-end="url(#arr)"/>
+</g>
+<g filter="url(#shadow)">
+  <rect x="40" y="149" width="113" height="57" rx="12" fill="#fcf9ff" stroke="#c6b1f5"/>
+  <rect x="51" y="161" width="32" height="32" rx="8" fill="#eae1ff"/>
+  <path d="M61 169h12v13H61zm3 4h6m-6 4h5" fill="none" stroke="#6743c0" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="91" y="183" fill="#53349a" font-weight="700" font-size="12">TASK</text>
+  <rect x="451" y="221" width="127" height="61" rx="12" fill="#fbf8ff" stroke="#c6b1f5"/>
+  <rect x="463" y="234" width="34" height="34" rx="8" fill="#e3dcff"/>
+  <path d="m473 252 5 5 10-12" fill="none" stroke="#6541cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="505" y="256" fill="#53349a" font-weight="700" font-size="11">RESULTS</text>
+</g>
+<g fill="#7254b7"><rect x="503" y="90" width="49" height="20" rx="10" fill="#f2ecff" stroke="#cdbcf5"/><text x="527.5" y="104" font-size="9" font-weight="700" text-anchor="middle">RUN</text></g>
+</svg>

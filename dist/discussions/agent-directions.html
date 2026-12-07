@@ -1,0 +1,1165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f9f5">
+  <meta name="description" content="从 Copilot 到 Agent OS，沿七个架构平面讨论长期记忆、可靠执行，以及 Codex 与 Claude Code 怎样交接同一个任务。">
+  <meta property="og:title" content="Agent&#x27;s Future：Agent的发展方向 · ohMySite">
+  <meta property="og:description" content="从 Copilot 到 Agent OS，沿七个架构平面讨论长期记忆、可靠执行，以及 Codex 与 Claude Code 怎样交接同一个任务。">
+  <meta property="og:url" content="https://ohmysite.icedblkamericano.chatgpt.site/discussions/agent-directions.html">
+  <title>Agent&#x27;s Future：Agent的发展方向 · ohMySite</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../assets/ohmysite.css">
+  <script defer src="../blog.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="oh-shell"><div class="oh-shell-inner">
+  <a class="oh-logo" href="/index.html" aria-label="ohMySite 首页"><span aria-hidden="true">o.</span>ohMySite</a>
+  <nav class="oh-links" aria-label="主导航"><a href="/index.html">文章</a><a href="/topics.html" aria-current="page">专题</a><a href="/projects.html">项目</a><a href="/about.html">关于</a></nav>
+  <a class="oh-github" href="/about.html#resources">资料</a>
+</div></div>
+<main id="main"><div class="wrap article-shell"><header class="article-heading">
+      <a class="breadcrumb" href="/topics.html#systems">专题 / Agent 系统</a>
+      <div class="row-meta"><span class="category">研究文章</span><time datetime="2026-12-07">2026.12.07</time></div><h1>Agent&#x27;s Future：Agent的发展方向</h1><p>从 Copilot 到 Agent OS，沿七个架构平面讨论长期记忆、可靠执行，以及 Codex 与 Claude Code 怎样交接同一个任务。</p></header>
+      <div class="reader"><aside class="toc"><nav aria-label="文章目录"><h2>本文目录</h2><ol><li><a href="#导读从-agent-工具走向-agent-计算体系">导读：从 Agent 工具走向 Agent 计算体系</a></li><li><a href="#第一部分agent-未来发展的六个方向">第一部分：Agent 未来发展的六个方向</a></li><li><a href="#第二部分agent-os一个新的系统抽象">第二部分：Agent OS——一个新的系统抽象</a></li><li><a href="#第三部分产业趋势与反方论据">第三部分：产业趋势与反方论据</a></li><li><a href="#第四部分agent-os-工程架构选择分层混合型">第四部分：Agent OS 工程架构——选择分层混合型</a></li><li><a href="#第五部分memorydurable-execution-与安全">第五部分：Memory、Durable Execution 与安全</a></li><li><a href="#第六部分技术选型与落地路线">第六部分：技术选型与落地路线</a></li><li><a href="#第七部分主流-agent-runtime-的实现路线">第七部分：主流 Agent Runtime 的实现路线</a></li><li><a href="#第八部分跨-runtime-session-handoffcodex-到-claude-code">第八部分：跨 Runtime Session Handoff——Codex 到 Claude Code</a></li><li><a href="#第九部分最终技术判断与后续研究">第九部分：最终技术判断与后续研究</a></li><li><a href="#延伸阅读与源码入口">延伸阅读与源码入口</a></li><li><a href="#notes">同场讨论的三篇短文</a></li></ol></nav></aside>
+      <article class="prose"><blockquote>
+<p>本文完整重建本 Session 中围绕 Agent 未来形态、Agent OS、分层自治架构、Agent Runtime 和跨 Runtime Session Handoff 的连续讨论。尽可能保留原讨论的论点、技术论证、架构模型、反方意见和具体例子。</p>
+<p>文中的七平面架构、演进阶段和通用 Session 方案属于研究模型与设计建议，不是行业统一标准。产品内部未公开的实现不会被写成已证实事实。</p>
+</blockquote>
+<h2 id="导读从-agent-工具走向-agent-计算体系">导读：从 Agent 工具走向 Agent 计算体系</h2>
+<p>讨论从一个根本问题开始：未来 3～5 年 Agent 会演变成什么？它会成为一种新的软件形态、一种新的操作系统，还是一种新的计算范式？</p>
+<p>本次讨论逐步形成一个判断：<strong>Agent OS 值得作为长期技术方向研究，但它未必是替代 Linux、Windows 或 Android 的新内核，更可能是一套以 Agent 为核心、统一管理智能体、任务、工具、数据、执行环境和计算资源的系统软件。</strong></p>
+<p>进一步的工程判断是：采用中央治理与局部自治相结合的混合架构；以 Task 为顶层管理对象，以 Session/Event Log 为持久化事实基础，以 Runtime 为执行引擎；并将跨 Runtime Session Handoff（例如 Codex 完成上一轮、Claude Code 接手下一轮）作为检验通用 Agent OS 能力的典型场景。</p>
+<hr />
+<span id="turn-1"></span><h2 id="第一部分agent-未来发展的六个方向">第一部分：Agent 未来发展的六个方向</h2>
+<h3 id="1-从-copilot-走向-autopilot">1. 从 Copilot 走向 Autopilot</h3>
+<p>Agent 将从辅助人类完成任务，逐渐转向自主理解目标、规划任务、执行操作、验证结果。人类更多负责目标、约束、授权和监督。</p>
+<p>这不意味着人类退出流程，而是人类从逐步操作软件转向定义目标和验收边界。</p>
+<h3 id="2-agent-runtime-成为核心基础设施">2. Agent Runtime 成为核心基础设施</h3>
+<p>模型不再是唯一竞争壁垒。状态管理、执行隔离、任务调度、上下文管理、工具调用、容错恢复和可观测性会越来越重要。</p>
+<p>模型能力提升，不代表系统天然能够可靠完成复杂工作。真正的工程难点往往在模型之外。</p>
+<h3 id="3-从单-agent-走向组织化多-agent">3. 从单 Agent 走向组织化多 Agent</h3>
+<p>未来可能出现类似企业组织的 Agent 网络：管理者、执行者、专家、审查者，以及动态协作和资源分配机制。</p>
+<p>但多 Agent 不一定天然优于单 Agent。任务并行收益必须大于通信、协调、上下文传递和 Token 成本。单 Agent 优先，多 Agent 按需，是更合理的默认策略。</p>
+<h3 id="4-memory-成为长期竞争壁垒">4. Memory 成为长期竞争壁垒</h3>
+<p>Agent 将不再每次从零开始，而是持续积累用户偏好、业务知识、执行经验和环境状态。</p>
+<p>Memory 会从简单的对话摘要发展成复杂的信息管理系统。它需要解决的不只是检索，还包括信息来源、时效、冲突、权限、版本和遗忘。</p>
+<h3 id="5-软件从面向人类-ui-转向面向-agent-的接口">5. 软件从面向人类 UI 转向面向 Agent 的接口</h3>
+<p>API、MCP、CLI、结构化操作接口以及 Computer Use 能力会共同构成 Agent 的操作体系。未来软件可能需要同时服务人类和 Agent。</p>
+<p>专业软件不会因此立即消失，但会逐渐增加机器可调用的能力接口。</p>
+<h3 id="6-企业级-agent-的竞争最终落在可靠性">6. 企业级 Agent 的竞争最终落在可靠性</h3>
+<p>Demo 阶段比拼能力上限，生产环境比拼成功率、成本、可观测性、可恢复性、安全性和 ROI。</p>
+<p>系统必须能够解释任务为什么成功或失败，能否安全重试，结果是否经过验证，以及每个操作是否在授权范围内。</p>
+<h3 id="7-agent-技术的三层结构">7. Agent 技术的三层结构</h3>
+<p>从技术架构角度，可以把未来 Agent 体系理解为三个层次：</p>
+<ul>
+<li><strong>L1 · Model &amp; Inference</strong>：LLM、多模态模型、推理能力、长上下文、模型路由和推理成本优化。</li>
+<li><strong>L2 · Agent Runtime</strong>：Context、Memory、State、Planning、Tool Runtime、Execution、Observation、Evaluation。</li>
+<li><strong>L3 · Agent Organization</strong>：多 Agent 协作、角色分工、动态组队、组织记忆、资源分配和自主决策。</li>
+</ul>
+<p>这是用于研究的概念分层，不是行业统一标准。</p>
+<p>一个完整的软件迭代任务可以说明 Runtime 的价值：理解需求和历史代码、拆分开发任务、修改多个模块、执行测试、修复问题、提交代码、等待 Review，再根据反馈继续修复。真正困难的不是生成一段代码，而是让系统持续运行、记住状态、处理异常并保证交付结果可信。</p>
+<hr />
+<span id="turn-2"></span><h2 id="第二部分agent-os一个新的系统抽象">第二部分：Agent OS——一个新的系统抽象</h2>
+<h3 id="8-agent-os-的定义">8. Agent OS 的定义</h3>
+<p>需要区分几个容易混淆的概念：</p>
+<table>
+<thead>
+<tr class="header">
+<th>概念</th>
+<th>核心职责</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>传统 OS</td>
+<td>管理 CPU、内存、进程、文件、设备等资源</td>
+</tr>
+<tr class="even">
+<td>Agent Framework</td>
+<td>提供 Agent 构建、推理和工具调用能力</td>
+</tr>
+<tr class="odd">
+<td>Agent Harness</td>
+<td>把模型、上下文、工具、权限和执行循环连接起来</td>
+</tr>
+<tr class="even">
+<td>Agent Runtime</td>
+<td>管理 Agent 的执行、状态、生命周期和恢复</td>
+</tr>
+<tr class="odd">
+<td>Agent OS</td>
+<td>以目标和 Agent 为中心，统一管理任务、智能体、工具、环境和资源</td>
+</tr>
+</tbody>
+</table>
+<p>Agent Framework 解决如何构建 Agent；Agent Runtime 解决如何运行 Agent；Agent OS 解决如何组织和管理整个 Agent 计算体系。</p>
+<p>Agent OS 不一定取代传统操作系统内核。它更可能运行在 Linux、Windows、Android 和云基础设施之上，提供高于进程、线程和容器的 Agent 系统抽象。</p>
+<h3 id="9-从人操作软件到agent-组织资源">9. 从“人操作软件”到“Agent 组织资源”</h3>
+<p>传统计算模式：</p>
+<ol type="1">
+<li>人理解任务。</li>
+<li>人打开软件并寻找功能。</li>
+<li>人手动操作。</li>
+<li>软件调用底层计算资源。</li>
+</ol>
+<p>Agent 计算模式：</p>
+<ol type="1">
+<li>人提出目标。</li>
+<li>Agent 理解任务并规划。</li>
+<li>Agent 组织工具、数据和执行环境。</li>
+<li>Agent 调度资源、执行操作并验证结果。</li>
+<li>人在关键边界审批或验收。</li>
+</ol>
+<p>例如，用户要求：“研究 Multica 的源码架构，形成完整架构拆解报告并发布到个人知识站点。”</p>
+<p>传统方式需要人自己打开 GitHub、阅读源码、整理架构、绘制图表、写 Markdown、发布网站。</p>
+<p>Agent OS 模式则可以创建研究任务，分配源码分析、架构分析和文档 Agent，为其提供仓库、文件系统和工具权限，监控状态、处理异常、质量检查并发布结果。</p>
+<p>软件不再是人操作的主要对象，而是 Agent 完成目标时使用的资源。</p>
+<h3 id="10-传统-os-抽象可能如何演进">10. 传统 OS 抽象可能如何演进</h3>
+<table>
+<thead>
+<tr class="header">
+<th>传统 OS 抽象</th>
+<th>Agent OS 可能增加的抽象</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Process</td>
+<td>Agent Instance / Execution</td>
+</tr>
+<tr class="even">
+<td>Thread</td>
+<td>Turn / Task Execution</td>
+</tr>
+<tr class="odd">
+<td>Memory</td>
+<td>Context / Long-term Memory</td>
+</tr>
+<tr class="even">
+<td>File System</td>
+<td>Knowledge / Resource Space</td>
+</tr>
+<tr class="odd">
+<td>System Call</td>
+<td>Tool / Capability Call</td>
+</tr>
+<tr class="even">
+<td>Scheduler</td>
+<td>Agent Scheduler</td>
+</tr>
+<tr class="odd">
+<td>User / Permission</td>
+<td>Agent Identity / Delegated Authority</td>
+</tr>
+<tr class="even">
+<td>Process Recovery</td>
+<td>Agent State Recovery</td>
+</tr>
+</tbody>
+</table>
+<p>这不是说 Agent 可以直接替代 Process。Agent 仍然需要传统进程、线程、容器和虚拟机来运行。变化在于系统需要理解更高层次的逻辑执行实体。</p>
+<p>传统进程调度器关心 CPU、I/O、优先级和运行状态；Agent 调度器还要关心任务目标、工具等待、子任务依赖、上下文恢复、重试安全性和人类审批。</p>
+<h3 id="11-agent-os-的五项核心基础能力">11. Agent OS 的五项核心基础能力</h3>
+<h4 id="111-agent-identity">11.1 Agent Identity</h4>
+<p>Agent 可能代表用户执行操作，也可能创建子 Agent 委派任务。系统必须回答：谁授权它访问文件？子 Agent 能否继承父 Agent 权限？父 Agent 结束后，子 Agent 权限是否失效？如何区分用户行为和 Agent 行为？</p>
+<p>因此需要独立 Agent 身份，以及可委派、可撤销、有时效的权限凭证。</p>
+<h4 id="112-context-management">11.2 Context Management</h4>
+<p>传统内存管理解决数据如何存储、映射和访问；Agent Context Management 需要解决当前任务需要哪些信息、哪些信息应该保留、哪些信息可以压缩、哪些信息需要从长期记忆重新加载、子 Agent 如何获得恰当上下文，以及任务恢复后如何保证上下文一致。</p>
+<p>这是跨越模型推理、存储系统和任务执行的管理问题。</p>
+<h4 id="113-durable-execution">11.3 Durable Execution</h4>
+<p>长任务可能持续数小时甚至数天。系统重启、模型 API 超时、子 Agent 崩溃、人类审批等待或网络中断，都不应该导致任务从零开始。</p>
+<p>系统需要事件日志、检查点、恢复机制和外部副作用对账。</p>
+<h4 id="114-capability-system">11.4 Capability System</h4>
+<p>Agent 不应该拥有无限制系统访问权限，而应该通过受控能力接口访问资源，例如读取指定仓库、修改指定目录、调用指定 API、查询企业数据库、创建云端运行环境或发送消息。</p>
+<h4 id="115-evaluation--observability">11.5 Evaluation &amp; Observability</h4>
+<p>传统程序可以通过日志、指标和调用栈排查问题。Agent 系统还需要记录选择工具的原因、计划形成过程、错误来源、最终结果是否满足目标，以及完整的授权和执行轨迹。</p>
+<hr />
+<h2 id="第三部分产业趋势与反方论据">第三部分：产业趋势与反方论据</h2>
+<h3 id="12-产业路线正在从不同方向靠拢">12. 产业路线正在从不同方向靠拢</h3>
+<p>不同厂商未必都把产品称作 Agent OS，但其公开产品和工程路线开始覆盖相似的基础能力。</p>
+<table>
+<thead>
+<tr class="header">
+<th>厂商 / 产品方向</th>
+<th>主要切入点</th>
+<th>所处位置</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Microsoft Windows Agent</td>
+<td>身份、隔离、治理和企业管理</td>
+<td>桌面 OS</td>
+</tr>
+<tr class="even">
+<td>Google Android</td>
+<td>应用能力接口、智能交互和 UI 操作</td>
+<td>移动 OS</td>
+</tr>
+<tr class="odd">
+<td>Google Cloud Agent Executor</td>
+<td>持久执行、事件、恢复和分布式运行</td>
+<td>云基础设施</td>
+</tr>
+<tr class="even">
+<td>Anthropic Managed Agents</td>
+<td>Agent、Session、Environment 解耦</td>
+<td>Agent 执行平台</td>
+</tr>
+</tbody>
+</table>
+<p>这些路线不代表各家公司已经实现完整 Agent OS。它们分别从 OS、应用生态、云 Runtime 和托管 Harness 切入。</p>
+<h4 id="121-microsoft">12.1 Microsoft</h4>
+<p>微软的方向可以理解为在现有 Windows 进程、会话、身份和隔离体系上增加 Agent 原生能力，而不是重新发明一个操作系统。重点包括 Agent 身份、执行隔离和企业管理。</p>
+<h4 id="122-google-android">12.2 Google Android</h4>
+<p>应用可能逐渐向 Agent 暴露可发现、可调用的功能接口；当缺少专门接口时，Agent 也可能通过 UI Automation 操作应用。这意味着软件开发者可能需要同时设计人类 UI 和 Agent 可调用的能力接口。</p>
+<h4 id="123-google-cloud">12.3 Google Cloud</h4>
+<p>长时间运行的 Agent 不应只被当作一次 HTTP 请求。事件日志、快照、执行恢复和资源隔离会成为云端 Agent 基础设施的重要能力。</p>
+<h4 id="124-anthropic">12.4 Anthropic</h4>
+<p>Managed Agents 将 Agent Harness、Session 和执行环境拆分为可独立管理的组件，推动原本由开发者自行构建的 Harness 能力平台化。</p>
+<h3 id="13-五个主要反方论据">13. 五个主要反方论据</h3>
+<h4 id="131-agent-不一定需要新的-os">13.1 Agent 不一定需要新的 OS</h4>
+<p>Linux、Windows、容器、虚拟机、API、数据库和 Workflow Engine 已经提供大量基础能力。Agent 完全可以运行在现有 OS 之上。</p>
+<p><strong>回应</strong>：Agent OS 不应该以替代 Linux 为目标，而应该形成新的系统抽象。如果只是把 Framework、Workflow Engine、Memory 和容器包装起来，没有创造新的资源管理和治理价值，就不是真正的 Agent OS。</p>
+<h4 id="132-llm-的不确定性与-os-的确定性冲突">13.2 LLM 的不确定性与 OS 的确定性冲突</h4>
+<p>相同输入可能产生不同计划，模型也可能错误选择工具。</p>
+<p><strong>回应</strong>：概率性决策由模型负责，确定性约束由系统负责。Agent 可以提出计划，但不能自行决定自己拥有什么权限。权限、预算、状态迁移、幂等和业务提交边界必须由系统强制执行。</p>
+<h4 id="133-安全可能成为最大阻碍">13.3 安全可能成为最大阻碍</h4>
+<p>Agent 可能读取文件、访问数据库、发送邮件、调用支付、执行命令或创建其他 Agent。Prompt Injection 和权限传递会放大风险。</p>
+<p><strong>回应</strong>：需要系统级身份、授权、隔离和审计。子 Agent 的权限必须受父 Agent 和任务范围共同约束；敏感操作需要人工审批。</p>
+<h4 id="134-人类不会完全放弃传统软件">13.4 人类不会完全放弃传统软件</h4>
+<p>程序员仍需要 IDE，设计师需要设计工具，财务人员需要表格，运维人员需要监控平台，医生需要专业系统。</p>
+<p><strong>回应</strong>：Agent 更可能成为统一任务入口和自动化执行者，专业软件继续作为能力提供者和人工控制界面。</p>
+<h4 id="135-生态可能被平台割裂">13.5 生态可能被平台割裂</h4>
+<p>Windows、Android、云厂商和模型厂商可能形成各自封闭的身份、Memory、工具协议和 Session 体系。</p>
+<p><strong>回应</strong>：开放的事件模型、能力描述、身份标准和 Runtime Adapter 将成为互操作性的关键。</p>
+<h3 id="14-agent-os-的三阶段演进假设">14. Agent OS 的三阶段演进假设</h3>
+<ol type="1">
+<li><strong>Runtime 化</strong>：持久化 Session、工具执行、沙箱、事件历史和基础恢复。</li>
+<li><strong>OS 化</strong>：系统级 Agent 身份、权限、资源配额、跨应用能力和全局治理。</li>
+<li><strong>组织化</strong>：Agent 团队围绕长期目标动态组队、积累经验和自我评估，人类负责目标、边界和监督。</li>
+</ol>
+<p>这是研究假设，不是确定的行业时间表。</p>
+<hr />
+<span id="turn-3"></span><h2 id="第四部分agent-os-工程架构选择分层混合型">第四部分：Agent OS 工程架构——选择分层混合型</h2>
+<h3 id="15-为什么选择分层混合型">15. 为什么选择分层混合型</h3>
+<p>讨论中对中央控制型、分布式自治型和混合型进行了比较：</p>
+<ul>
+<li><strong>中央控制型</strong>：统一调度、Memory、身份权限和任务分配。治理简单，但可能出现中心依赖、扩展性和上下文协调压力。</li>
+<li><strong>分布式自治型</strong>：Agent 自主管理状态、执行、发现和协作。自治性和扩展性较好，但权限治理、状态一致性和全局协调更难。</li>
+<li><strong>分层混合型</strong>：中央负责身份、权限、资源配额、全局目标和治理；局部团队自主决定任务拆解、执行和协作。</li>
+</ul>
+<p>最终选择 C：<strong>全局治理与局部自治结合。</strong></p>
+<p>核心原则：</p>
+<blockquote>
+<p>全局控制面负责约束和治理，局部执行面负责自主决策和执行，持久化状态负责连接两者。</p>
+</blockquote>
+<h3 id="16-七个逻辑平面">16. 七个逻辑平面</h3>
+<table>
+<thead>
+<tr class="header">
+<th>平面</th>
+<th>职责</th>
+<th>典型组件</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P1 Interaction Plane</td>
+<td>人机交互</td>
+<td>Chat、Voice、Intent API、Approval UI</td>
+</tr>
+<tr class="even">
+<td>P2 Control &amp; Governance Plane</td>
+<td>全局控制与治理</td>
+<td>Identity、Policy、Authorization、Tenant、Quota、Audit</td>
+</tr>
+<tr class="odd">
+<td>P3 Coordination Plane</td>
+<td>协同与调度</td>
+<td>Planner、Dispatcher、DAG、Agent Discovery、Delegation</td>
+</tr>
+<tr class="even">
+<td>P4 Agent Runtime Plane</td>
+<td>Agent 执行</td>
+<td>Agent Loop、Harness、Turn、Tool Router、Lifecycle</td>
+</tr>
+<tr class="odd">
+<td>P5 Memory &amp; Context Plane</td>
+<td>记忆与上下文</td>
+<td>Event History、Context Assembly、Long-term Memory、Knowledge</td>
+</tr>
+<tr class="even">
+<td>P6 Execution &amp; Capability Plane</td>
+<td>工具和执行环境</td>
+<td>Sandbox、Tool、MCP、API、Browser、Device</td>
+</tr>
+<tr class="odd">
+<td>P7 Infrastructure Plane</td>
+<td>底层基础设施</td>
+<td>Linux、Container、VM、Kubernetes、GPU、Network、Storage</td>
+</tr>
+</tbody>
+</table>
+<p>Observability、Evaluation、Reliability 和 Security 横向贯穿所有平面。</p>
+<p>P2/P3 主要构成中央控制面；P4/P5/P6 主要构成分布式执行能力。P1 提供入口，P7 提供计算资源。</p>
+<h3 id="17-中央控制面与局部执行面的边界">17. 中央控制面与局部执行面的边界</h3>
+<table>
+<thead>
+<tr class="header">
+<th>能力</th>
+<th>中央控制面</th>
+<th>局部执行面</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Agent 注册</td>
+<td>统一注册、版本和能力目录</td>
+<td>加载自身配置</td>
+</tr>
+<tr class="even">
+<td>身份与权限</td>
+<td>颁发、撤销、策略管理</td>
+<td>执行权限检查</td>
+</tr>
+<tr class="odd">
+<td>任务规划</td>
+<td>全局目标和依赖关系</td>
+<td>局部任务拆分</td>
+</tr>
+<tr class="even">
+<td>调度</td>
+<td>跨 Agent 资源分配</td>
+<td>内部执行调度</td>
+</tr>
+<tr class="odd">
+<td>Memory</td>
+<td>租户策略、共享知识治理</td>
+<td>私有记忆和局部上下文</td>
+</tr>
+<tr class="even">
+<td>工具调用</td>
+<td>能力注册、授权策略</td>
+<td>实际执行</td>
+</tr>
+<tr class="odd">
+<td>故障恢复</td>
+<td>全局监督、重新分配</td>
+<td>本地状态恢复</td>
+</tr>
+<tr class="even">
+<td>质量评估</td>
+<td>全局验收规则</td>
+<td>局部自检</td>
+</tr>
+</tbody>
+</table>
+<p>中央控制面不应该参与每一次 Agent 内部推理。它应规定仓库访问范围、资源预算、交付要求、子 Agent 创建权限和审批边界。</p>
+<h3 id="18-重新定义-agent-生命周期与对象模型">18. 重新定义 Agent 生命周期与对象模型</h3>
+<p>不要把 Agent、Task、Session、Process、Conversation 混为一谈。</p>
+<table>
+<thead>
+<tr class="header">
+<th>对象</th>
+<th>定义</th>
+<th>生命周期</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Agent Definition</td>
+<td>模型、Harness、工具、Prompt、策略版本模板</td>
+<td>长期</td>
+</tr>
+<tr class="even">
+<td>Agent Instance</td>
+<td>逻辑身份、能力配置和长期状态</td>
+<td>长期</td>
+</tr>
+<tr class="odd">
+<td>Task</td>
+<td>需要完成的目标、约束和验收条件</td>
+<td>直到完成或取消</td>
+</tr>
+<tr class="even">
+<td>Task Run</td>
+<td>一次任务执行过程</td>
+<td>一次执行周期</td>
+</tr>
+<tr class="odd">
+<td>Session</td>
+<td>持久化交互和事件历史</td>
+<td>可跨多次恢复</td>
+</tr>
+<tr class="even">
+<td>Turn</td>
+<td>一轮模型推理与工具交互</td>
+<td>短期</td>
+</tr>
+<tr class="odd">
+<td>Execution Attempt</td>
+<td>一次具体运行尝试</td>
+<td>可失败、可重试</td>
+</tr>
+<tr class="even">
+<td>Sandbox</td>
+<td>隔离的物理执行环境</td>
+<td>可销毁、可重建</td>
+</tr>
+<tr class="odd">
+<td>Tool Invocation</td>
+<td>一次工具调用及结果</td>
+<td>单次调用</td>
+</tr>
+</tbody>
+</table>
+<p>Agent 是身份和能力，不等于 Process；Task 是目标；Session 是持久化历史，不等于模型 Context Window。</p>
+<p>一个代码审查 Agent 可以同时审查十个 PR，每个 PR 拥有独立 Task、Session 和 Sandbox。一个 Task Run 失败后可以重新分配给其他 Agent，Session 仍然保留。</p>
+<h3 id="19-agent-与-task-的状态机">19. Agent 与 Task 的状态机</h3>
+<p>Agent Instance 状态可以包括：</p>
+<p>Registered → Ready → Active → Ready；异常时进入 Degraded，也可以 Suspended 或 Terminated。</p>
+<p>Task Run 状态可以包括：</p>
+<p>Created → Queued → Running → Completed / Failed / Cancelled；执行中还可能进入 WaitingTool、WaitingApproval 或 Suspended。</p>
+<p>WaitingTool 和 WaitingApproval 不代表 Agent 已经停止，只表示当前执行正在等待外部事件。任务可能等待几分钟，也可能等待几天，因此不能一直占用线程或容器。</p>
+<h3 id="20-三层-scheduler">20. 三层 Scheduler</h3>
+<ol type="1">
+<li><strong>Global Scheduler</strong>：任务分配、Agent 发现、租户配额、跨团队依赖和优先级。</li>
+<li><strong>Team Scheduler</strong>：子任务拆分、DAG 执行、Agent 协作和局部重规划。</li>
+<li><strong>Local Scheduler</strong>：Model Call、Tool Call、Retry 和 Context Assembly。</li>
+</ol>
+<p>全局调度器不必知道每次 grep 的执行细节；局部执行器也不应该有权修改企业级资源配额。</p>
+<h3 id="21-多-agent-协作dag-为主事件驱动为辅">21. 多 Agent 协作：DAG 为主，事件驱动为辅</h3>
+<p>多 Agent 不应该完全自由通信，否则可能产生循环委派、重复工作、无限创建子 Agent、上下文污染、资源竞争和难以定位的失败。</p>
+<p>建议：</p>
+<ul>
+<li>明确依赖关系：DAG。</li>
+<li>动态发现能力：Agent Discovery。</li>
+<li>实时反馈：Event-driven。</li>
+<li>高风险决策：Human-in-the-loop。</li>
+</ul>
+<p>例如源码研究任务可以拆成架构分析、模块分析和运行维护分析，最后由 Integration Agent 汇总，再由 Evaluation Agent 验收。验收失败则创建修复任务。</p>
+<hr />
+<h2 id="第五部分memorydurable-execution-与安全">第五部分：Memory、Durable Execution 与安全</h2>
+<h3 id="22-memory-和-context-的四层体系">22. Memory 和 Context 的四层体系</h3>
+<p>先区分三个概念：</p>
+<ul>
+<li><strong>State</strong>：系统现在处于什么状态。</li>
+<li><strong>Event History</strong>：系统过去发生了什么。</li>
+<li><strong>Memory</strong>：系统从历史中提取了哪些可复用信息。</li>
+</ul>
+<p>建议四层：</p>
+<table>
+<thead>
+<tr class="header">
+<th>层级</th>
+<th>内容</th>
+<th>生命周期</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>L1 Working Context</td>
+<td>当前 Prompt、工具结果、临时变量和计划</td>
+<td>单 Turn 或短期任务</td>
+</tr>
+<tr class="even">
+<td>L2 Session Memory</td>
+<td>Event Log、执行轨迹、工具调用、检查点</td>
+<td>整个 Session</td>
+</tr>
+<tr class="odd">
+<td>L3 Agent Memory</td>
+<td>用户偏好、经验、技能、历史任务总结</td>
+<td>跨 Session</td>
+</tr>
+<tr class="even">
+<td>L4 Organizational Memory</td>
+<td>企业知识库、架构规范、业务规则和共享经验</td>
+<td>跨 Agent、跨团队</td>
+</tr>
+</tbody>
+</table>
+<p>不要把所有 Memory 都放进 Vector Database：</p>
+<ul>
+<li>Session Event：PostgreSQL / Event Store。</li>
+<li>当前 Task State：PostgreSQL。</li>
+<li>Agent 长期记忆：结构化数据库和文档存储。</li>
+<li>向量检索：Vector Database。</li>
+<li>代码和文件：Git / Object Storage。</li>
+<li>共享知识：Knowledge Graph / RAG。</li>
+<li>临时 Context：Runtime 内存或缓存。</li>
+</ul>
+<p>Vector Database 只是 Memory 系统的一种索引能力，不是 Memory 本身。</p>
+<h3 id="23-context-动态组装">23. Context 动态组装</h3>
+<p>Agent 当前只需要与任务相关的信息，不应该把全部历史记忆塞进模型上下文。</p>
+<p>Context Assembly Engine 可以从 Task、Session Event History、Agent Memory、Organizational Knowledge、Tool Results 和 Context Policy 中取材，再进行相关性排序和 Token Budget 分配。</p>
+<p>Context Assembly Engine 应独立于模型。上下文窗口变大不意味着应该无差别塞入更多信息。</p>
+<h3 id="24-durable-execution让-agent-像服务一样持续运行">24. Durable Execution：让 Agent 像服务一样持续运行</h3>
+<p>传统 Agent：</p>
+<p>用户请求 → 启动 Agent → 执行任务 → 返回结果 → 结束</p>
+<p>Agent OS：</p>
+<p>创建任务 → 持久化状态 → 执行 → 等待外部事件 → 恢复 → 继续执行 → 验收</p>
+<p>关键原则是：<strong>Agent 的逻辑生命周期不能依赖某一个物理进程的生命周期。</strong></p>
+<h4 id="241-event-sourcing--snapshot">24.1 Event Sourcing + Snapshot</h4>
+<p>事件日志作为任务执行的事实来源。例如：</p>
+<ul>
+<li>TaskCreated</li>
+<li>PlanGenerated</li>
+<li>AgentAssigned</li>
+<li>ToolCallRequested</li>
+<li>ToolCallCompleted</li>
+<li>CheckpointCreated</li>
+<li>ApprovalRequested</li>
+<li>ApprovalGranted</li>
+<li>TaskCompleted</li>
+</ul>
+<p>每次从头回放所有事件成本很高，因此需要 Snapshot。恢复时读取最近 Snapshot，回放后续 Event，检查未完成的 Tool Invocation，再重新调度尚未完成的工作。</p>
+<h4 id="242-外部副作用与重复执行">24.2 外部副作用与重复执行</h4>
+<p>不能认为 Event Sourcing 可以保证所有操作 Exactly Once。</p>
+<p>例如支付接口已经成功，但服务端尚未记录成功事件就崩溃；恢复后再次执行可能导致重复支付。</p>
+<p>建议组合使用：</p>
+<ul>
+<li>Tool Invocation 唯一 ID；</li>
+<li>Idempotency Key；</li>
+<li>Intent 和 Result 记录；</li>
+<li>Outbox Pattern；</li>
+<li>Reconciliation；</li>
+<li>人工处理队列。</li>
+</ul>
+<p>还必须区分：</p>
+<ul>
+<li>Model Completed：模型停止生成。</li>
+<li>Task Completed：执行流程结束。</li>
+<li>Task Accepted：结果通过验收。</li>
+<li>Business Committed：业务副作用已经可靠提交。</li>
+</ul>
+<h4 id="243-brain--session--hands-解耦">24.3 Brain – Session – Hands 解耦</h4>
+<ul>
+<li><strong>Brain</strong>：模型与 Harness。</li>
+<li><strong>Session</strong>：持久化状态和事件历史。</li>
+<li><strong>Hands</strong>：Sandbox、文件、Shell 和工具。</li>
+</ul>
+<p>三者可以独立扩缩容、独立故障恢复和独立替换。容器崩溃时，Session 不应受影响；可以重建 Hands，再由 Brain 根据历史状态继续执行。</p>
+<h3 id="25-安全与权限delegated-authority">25. 安全与权限：Delegated Authority</h3>
+<p>Agent OS 需要委派权限，而不是简单复用用户或服务账号。</p>
+<p>建议采用权限收缩原则：</p>
+<p>P_child ⊆ P_parent ∩ P_task</p>
+<p>子 Agent 只能获得父 Agent 已拥有且当前任务允许的权限交集，不能通过委派扩大权限。</p>
+<p>还要支持权限过期、撤销、委派链追踪、租户隔离、工具级授权、人工审批和审计。</p>
+<p>Agent Identity 应独立于模型：模型升级不应导致逻辑身份变化。</p>
+<p>模型不能直接读取长期有效的生产密钥；Sandbox 不应直接获得全局数据库凭证；工具代理负责凭证注入和权限检查；网络默认拒绝；敏感操作需要独立授权。</p>
+<p>Tool Runtime 不应只是简单 MCP Client，而应该是具有身份校验、授权、审计、隔离和执行策略的 Capability Gateway。</p>
+<hr />
+<h2 id="第六部分技术选型与落地路线">第六部分：技术选型与落地路线</h2>
+<h3 id="26-技术选型建议">26. 技术选型建议</h3>
+<table>
+<thead>
+<tr class="header">
+<th>模块</th>
+<th>初始建议</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Control Plane API</td>
+<td>Go / TypeScript</td>
+<td>管理 API、策略和身份</td>
+</tr>
+<tr class="even">
+<td>Agent Runtime</td>
+<td>Python</td>
+<td>模型编排、Harness、Context</td>
+</tr>
+<tr class="odd">
+<td>Task / Session State</td>
+<td>PostgreSQL</td>
+<td>状态和事务</td>
+</tr>
+<tr class="even">
+<td>Event Stream</td>
+<td>PostgreSQL 起步，后续 Kafka / NATS</td>
+<td>事件传播</td>
+</tr>
+<tr class="odd">
+<td>Cache</td>
+<td>Redis</td>
+<td>短期缓存和协调</td>
+</tr>
+<tr class="even">
+<td>Memory Retrieval</td>
+<td>pgvector 起步</td>
+<td>语义检索</td>
+</tr>
+<tr class="odd">
+<td>Object Storage</td>
+<td>S3 兼容存储</td>
+<td>文件、快照和产物</td>
+</tr>
+<tr class="even">
+<td>Sandbox</td>
+<td>Docker / Kubernetes</td>
+<td>隔离执行</td>
+</tr>
+<tr class="odd">
+<td>Workflow</td>
+<td>Temporal 或自研 Durable Runtime</td>
+<td>长任务恢复</td>
+</tr>
+<tr class="even">
+<td>Observability</td>
+<td>OpenTelemetry</td>
+<td>Trace、Metrics、Logs</td>
+</tr>
+</tbody>
+</table>
+<p>不要为了统一语言强行统一技术栈。控制面和基础设施管理可考虑 Go；模型推理与 Harness 可考虑 Python；对外 API 可采用 TypeScript 或 Go。</p>
+<p>初期优先 PostgreSQL，只有当事件吞吐量、消费者数量和跨服务解耦需求上升时再引入 Kafka。</p>
+<p>Temporal 擅长确定性工作流和持久化执行，但不是完整 Agent Runtime。可以让 Temporal 管理确定性业务流程，让 Agent Runtime 管理模型推理和动态决策。非确定性的 LLM 调用应放在受控 Activity 或执行边界中。</p>
+<h3 id="27-从-coding-agent-演进到-agent-os">27. 从 Coding Agent 演进到 Agent OS</h3>
+<p>Coding Agent 是适合验证 Agent OS 的试验场，因为它天然具备长时间执行、多工具调用、多 Agent 协作、文件系统操作、任务依赖、代码执行和结果验证。</p>
+<p>建议四个阶段：</p>
+<h4 id="phase-1agent-runtime">Phase 1：Agent Runtime</h4>
+<ul>
+<li>Agent Definition / Instance</li>
+<li>Task / Run / Session</li>
+<li>Event Log</li>
+<li>Tool Runtime</li>
+<li>Sandbox</li>
+<li>基础 State Recovery</li>
+</ul>
+<p>验收：一个 Agent 能够在进程重启后恢复任务。</p>
+<h4 id="phase-2distributed-coordination">Phase 2：Distributed Coordination</h4>
+<ul>
+<li>Agent 注册和发现</li>
+<li>DAG 调度</li>
+<li>子任务委派</li>
+<li>分布式执行</li>
+<li>重试与故障转移</li>
+<li>资源配额</li>
+</ul>
+<p>验收：多个 Agent 能够协作完成一个复杂软件开发任务。</p>
+<h4 id="phase-3governance--memory">Phase 3：Governance &amp; Memory</h4>
+<ul>
+<li>Agent Identity</li>
+<li>Delegated Authority</li>
+<li>Context Assembly</li>
+<li>Long-term Memory</li>
+<li>组织级知识</li>
+<li>Human Approval</li>
+<li>Evaluation</li>
+</ul>
+<p>验收：Agent 能够跨 Session 工作，并在授权范围内自主执行。</p>
+<h4 id="phase-4agent-os">Phase 4：Agent OS</h4>
+<ul>
+<li>多租户</li>
+<li>跨机器调度</li>
+<li>多模型支持</li>
+<li>动态 Agent 组队</li>
+<li>多种 Runtime 接入</li>
+<li>统一管理控制台</li>
+<li>成本和性能优化</li>
+</ul>
+<p>验收：能够承载多个独立团队和不同类型的 Agent 工作负载。</p>
+<h3 id="28-第一个-mvp">28. 第一个 MVP</h3>
+<p>第一版只验证完整的软件研发流程：</p>
+<ol type="1">
+<li>用户提交开发需求。</li>
+<li>AgentOS 创建 Task。</li>
+<li>Planner Agent 生成 Task DAG。</li>
+<li>Coding Agent、Research Agent 和 Test Agent 执行子任务。</li>
+<li>Integration 汇总结果。</li>
+<li>Evaluation 验收。</li>
+<li>验收失败则重新规划。</li>
+<li>通过后交付 PR。</li>
+<li>Event Log 和 Memory 保存执行历史。</li>
+</ol>
+<p>关键指标：</p>
+<ul>
+<li>Recovery Rate：崩溃后任务恢复成功率。</li>
+<li>Task Success Rate：真正完成任务的比例。</li>
+<li>Duplicate Execution Rate：重复副作用发生率。</li>
+<li>Mean Recovery Time：故障后恢复时间。</li>
+<li>Resource Cost：每个成功任务的资源成本。</li>
+<li>Coordination Overhead：多 Agent 协作的额外成本。</li>
+<li>Audit Completeness：关键操作和授权链是否可还原。</li>
+</ul>
+<p>不能因为 Agent 调用次数更多、任务拆分更细，就认为系统更先进。单 Agent 十分钟完成的任务，多 Agent 花三十分钟和三倍 Token，没有产生实际价值。</p>
+<h3 id="29-工程陷阱与反方检验">29. 工程陷阱与反方检验</h3>
+<ol type="1">
+<li><strong>过度设计</strong>：七个平面不等于七个微服务。逻辑分层，物理部署可以合并。</li>
+<li><strong>中央控制瓶颈</strong>：不要让每次 Tool Call 都经过全局决策。</li>
+<li><strong>状态复杂化</strong>：明确唯一事实来源，避免 Event、Snapshot、Memory 多套状态互相冲突。</li>
+<li><strong>多 Agent 低效率</strong>：按任务价值决定是否拆分。</li>
+<li><strong>安全边界不清</strong>：采用 Capability-based Security。</li>
+<li><strong>模型快速变化</strong>：Harness 与 Model 解耦。</li>
+</ol>
+<p>还要警惕 Agent OS 被质疑为 Workflow Engine 的重新包装。如果系统只有任务队列、工作流和容器调度，就仍然是 Workflow Platform。Agent OS 必须进一步提供 Agent Identity、Context Management、Capability Discovery、概率性执行管理、动态协作和 Runtime Assurance。</p>
+<p>不建议把 LLM 推理、任务规划和上下文管理直接放入 Linux Kernel。更合理的层次是：</p>
+<p>Linux Kernel → Container / VM Runtime → Agent Execution Substrate → Agent OS Control Plane → Agent Runtime / Harness</p>
+<hr />
+<span id="turn-4"></span><h2 id="第七部分主流-agent-runtime-的实现路线">第七部分：主流 Agent Runtime 的实现路线</h2>
+<h3 id="30-统一-runtime-定义">30. 统一 Runtime 定义</h3>
+<p>行业对 Agent Runtime、Harness 和 Framework 没有完全统一的定义。本文采用：</p>
+<ul>
+<li><strong>LLM</strong>：负责推理和决策。</li>
+<li><strong>Agent Harness</strong>：负责驱动模型持续完成任务。</li>
+<li><strong>Agent Runtime</strong>：负责承载、执行、管理和恢复 Agent。</li>
+<li><strong>Agent Framework</strong>：负责帮助开发者构建 Agent。</li>
+<li><strong>Agent OS</strong>：负责统一管理多个 Agent 及其资源。</li>
+</ul>
+<p>一个参考 Runtime 结构包括 Lifecycle &amp; Session Management、Agent Loop、Context Management、Model Adapter、Tool Dispatcher、Planning、Error Handling、Execution Environment 和 State &amp; Event Store。</p>
+<h3 id="31-五种-runtime-技术路线">31. 五种 Runtime 技术路线</h3>
+<table>
+<thead>
+<tr class="header">
+<th>路线</th>
+<th>特点</th>
+<th>代表</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Process-based Runtime</td>
+<td>进程型运行时</td>
+<td>Claude Code、Codex CLI</td>
+</tr>
+<tr class="even">
+<td>Client–Server Runtime</td>
+<td>客户端与服务端分离</td>
+<td>Codex App Server</td>
+</tr>
+<tr class="odd">
+<td>Sandbox-based Runtime</td>
+<td>隔离环境型运行时</td>
+<td>OpenHands、Cloud Coding Agent</td>
+</tr>
+<tr class="even">
+<td>Graph-based Runtime</td>
+<td>状态图驱动</td>
+<td>LangGraph</td>
+</tr>
+<tr class="odd">
+<td>Managed Distributed Runtime</td>
+<td>托管分布式运行时</td>
+<td>Managed Agents、Agents API</td>
+</tr>
+</tbody>
+</table>
+<p>这些路线并不互斥，同一产品可能支持多种模式。</p>
+<h3 id="32-claude-codesession-与-agent-loop">32. Claude Code：Session 与 Agent Loop</h3>
+<p>Claude Code 本地模式可以理解为具备 Session 管理、工具调用和上下文管理能力的 Agent 进程。</p>
+<p>其 Agent Loop 可以概括为：</p>
+<ol type="1">
+<li>Gather Context：收集信息。</li>
+<li>Take Action：执行操作。</li>
+<li>Verify Results：验证结果。</li>
+</ol>
+<p>简化伪代码：</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> session.is_active():</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    context <span class="op">=</span> build_context(session)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    response <span class="op">=</span> model.generate(</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>        context<span class="op">=</span>context,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>        tools<span class="op">=</span>available_tools</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> response.has_tool_calls():</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> call <span class="kw">in</span> response.tool_calls:</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>            check_permission(call)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>            result <span class="op">=</span> execute_tool(call)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>            session.append(result)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> response</span></code></pre></div>
+<p>Claude Code 会保存消息、工具调用和结果，可用于恢复会话。但 Session Resume 不等于 Durable Execution：</p>
+<ul>
+<li>已持久化历史通常可以恢复；</li>
+<li>已保存的工具结果可以读取；</li>
+<li>已写入磁盘的代码通常保留；</li>
+<li>正在进行的模型请求不能直接恢复原请求；</li>
+<li>正在运行的 Shell 命令不保证恢复；</li>
+<li>未确认的外部副作用需要额外处理。</li>
+</ul>
+<p>重点研究 Agent Loop、Session、Context、Permission、Hooks 和工具执行边界。</p>
+<h3 id="33-codexcore-runtime-与事件协议">33. Codex：Core Runtime 与事件协议</h3>
+<p>Codex 将 Agent Loop 和 Thread 持久化放在 Core 中，并通过 App Server 为 CLI、IDE 和其他客户端提供结构化协议。</p>
+<p>核心对象：</p>
+<table>
+<thead>
+<tr class="header">
+<th>对象</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Thread</td>
+<td>长生命周期会话</td>
+</tr>
+<tr class="even">
+<td>Turn</td>
+<td>一次用户请求触发的执行过程</td>
+</tr>
+<tr class="odd">
+<td>Item</td>
+<td>消息、命令、工具调用等原子交互</td>
+</tr>
+</tbody>
+</table>
+<p>Codex 通过 item/started、item/.../delta、item/completed 等事件向客户端报告执行过程。客户端不需要知道模型如何推理，只需要消费 Runtime 事件来构建 UI、审批和进度展示。</p>
+<p><strong>值得借鉴的原则：Runtime 不依赖 UI，UI 是 Runtime 事件流的消费者。</strong></p>
+<p>公开源码研究入口包括 codex-rs/core、app-server、protocol、sandboxing、exec 和 tui。</p>
+<h3 id="34-multica以-daemon-管理异构-agent-runtime">34. Multica：以 Daemon 管理异构 Agent Runtime</h3>
+<p>Multica 的核心区别是：它不必自己实现完整 Agent Loop，而是管理已有 Agent Runtime。</p>
+<p>其逻辑架构：</p>
+<ul>
+<li>Multica Server：Issue、Agent Registry、Assignment、Task Management。</li>
+<li>Daemon：常驻后台服务，检测本机安装的 Agent CLI，注册可用 Runtime，并在任务到来时启动对应 Agent。</li>
+<li>Runtime Adapter：适配不同 CLI 的启动方式、输出协议、Session 恢复和权限能力。</li>
+<li>Local Workspace：实际文件和代码执行环境。</li>
+</ul>
+<p>Runtime Adapter 应声明能力，不能假设所有 Runtime 都支持 Resume、Interrupt 或运行中消息注入。</p>
+<p>一个参考接口：</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> AgentRuntime <span class="kw">interface</span> <span class="op">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    Probe<span class="op">(</span>ctx context<span class="op">.</span>Context<span class="op">)</span> <span class="op">(</span>Capabilities<span class="op">,</span> <span class="dt">error</span><span class="op">)</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    Start<span class="op">(</span>ctx context<span class="op">.</span>Context<span class="op">,</span> req StartRequest<span class="op">)</span> <span class="op">(</span>RunHandle<span class="op">,</span> <span class="dt">error</span><span class="op">)</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    Resume<span class="op">(</span>ctx context<span class="op">.</span>Context<span class="op">,</span> req ResumeRequest<span class="op">)</span> <span class="op">(</span>RunHandle<span class="op">,</span> <span class="dt">error</span><span class="op">)</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    Subscribe<span class="op">(</span>runID <span class="dt">string</span><span class="op">)</span> <span class="op">(&lt;-</span><span class="kw">chan</span> Event<span class="op">,</span> <span class="dt">error</span><span class="op">)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    Interrupt<span class="op">(</span>runID <span class="dt">string</span><span class="op">)</span> <span class="dt">error</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    Terminate<span class="op">(</span>runID <span class="dt">string</span><span class="op">)</span> <span class="dt">error</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    Status<span class="op">(</span>runID <span class="dt">string</span><span class="op">)</span> <span class="op">(</span>RunStatus<span class="op">,</span> <span class="dt">error</span><span class="op">)</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>这是通用参考接口，不是 Multica 的真实接口。</p>
+<p>Multica 的进程清理设计揭示了一个重要问题：Agent CLI 主进程退出，不代表它创建的子进程已经退出。旧任务可能仍在修改文件、占用端口或访问共享资源。</p>
+<p>必须区分等待超时、主进程退出、进程树真正停止和工作区安全释放。旧执行器尚未停止时，不应将同一工作区分配给新执行器。</p>
+<h3 id="35-openhandsconversationworkspace-与-action--observation">35. OpenHands：Conversation、Workspace 与 Action / Observation</h3>
+<p>OpenHands 提供 Agent SDK 和 Agent Server，围绕 Agent、Conversation、Event、Tool 和 Workspace 构建执行体系。</p>
+<p>其重要抽象包括：</p>
+<ul>
+<li>Conversation：Agent 执行和生命周期管理入口。</li>
+<li>Action：Agent 发出的结构化动作。</li>
+<li>Observation：工具执行后的结构化结果。</li>
+<li>Executor：实际执行 Action。</li>
+<li>Workspace：本地或远程工作区。</li>
+</ul>
+<p>这种设计便于记录、验证、审计和测试工具行为，而不是把所有结果都混成一段字符串。</p>
+<h3 id="36-deepseek-harness插件化-runtime">36. DeepSeek Harness：插件化 Runtime</h3>
+<p>DeepSeek Harness 的核心理念是 Everything is a Plugin。基于 Cordis，模型适配器、工具注册、Session Log，甚至 Agent Loop 本身都可以作为插件组合。</p>
+<p>Profile、Bundle 和 Config Patch 决定启动何种 Runtime。不同 Profile 不是五套独立 Runtime，而是通过不同插件组合形成不同运行形态。</p>
+<p>值得研究的模块包括：</p>
+<ul>
+<li>Core：Agent Loop、Prompt、Tool；</li>
+<li>Session：Session 持久化和投影；</li>
+<li>LLM：模型服务与 Provider；</li>
+<li>Subprocess：子进程和进程树管理；</li>
+<li>Jobs：后台任务；</li>
+<li>Workflow：工作流执行；</li>
+<li>Workspace：工作区抽象；</li>
+<li>Interaction：人机交互、权限和审批；</li>
+<li>Extensions：Runtime 插件；</li>
+<li>SDK：进程外 SDK 和 JSON-RPC；</li>
+<li>ACP：Agent Client Protocol。</li>
+</ul>
+<p>插件化提高可组合性，但也增加依赖、启动顺序、服务生命周期和错误隔离的复杂度。</p>
+<h3 id="37-cursor-与-qoder产品驱动的-runtime">37. Cursor 与 Qoder：产品驱动的 Runtime</h3>
+<p>Cursor 的公开产品能力展示了 Local Agent 与 Cloud Agent 的切换、远程 VM、环境快照、独立 Git Branch、云端子 Agent 和执行产物验证。</p>
+<p>其工程重点逐渐从 IDE Agent 扩展到 Execution Environment Management。</p>
+<p>Qoder 的公开产品材料展示了 Spec-driven 和 Direct Agent 等软件工程任务流程，以及任务、Spec、代码实现和验证。其内部 Runtime、Session Store、调度器和故障恢复细节没有足够公开证据时，不应将推测写成事实。</p>
+<h3 id="38-langgraphstate-graph-与-checkpoint">38. LangGraph：State Graph 与 Checkpoint</h3>
+<p>LangGraph 以 State、Node、Edge、Super-step、Thread 和 Checkpointer 作为核心抽象。</p>
+<p>执行过程由状态图驱动，在 Checkpoint 边界保存状态。故障后可以从最近检查点恢复，而不必从头执行整个流程。</p>
+<p>但节点内部已经发生的外部副作用仍需要幂等机制保护。</p>
+<p>LangGraph 的价值是 Durable Execution 和显式状态管理，不意味着所有自主 Agent 都应该被建模成静态 Workflow。</p>
+<h3 id="39-managed-agent-runtimeharnesssessionsandbox-解耦">39. Managed Agent Runtime：Harness、Session、Sandbox 解耦</h3>
+<p>Anthropic Managed Agents 的一个重要设计是将 Harness、Session 和 Sandbox 拆分：</p>
+<ul>
+<li>Harness：模型推理、Agent Loop、Tool Routing 和 Context Management。</li>
+<li>Session：完整事件历史，包括用户输入、模型输出、工具调用和执行结果。</li>
+<li>Sandbox：文件、Shell、网络和代码执行环境。</li>
+</ul>
+<p>这允许组件独立替换，但不意味着任意第三方 Harness 已经能够直接接管同一个原生 Session。</p>
+<p>OpenAI Agents API 也展示了托管 Harness 与可替换执行环境的方向：开发者可以使用托管 Harness，同时提供自己的本地、Docker 或企业私有执行环境。</p>
+<h3 id="40-主流-runtime-横向对比">40. 主流 Runtime 横向对比</h3>
+<table>
+<thead>
+<tr class="header">
+<th>工具</th>
+<th>核心抽象</th>
+<th>执行模式</th>
+<th>持久化重点</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Claude Code</td>
+<td>Session</td>
+<td>本地 Agent Loop</td>
+<td>会话历史</td>
+</tr>
+<tr class="even">
+<td>Codex</td>
+<td>Thread / Turn / Item</td>
+<td>Core + App Server</td>
+<td>结构化事件</td>
+</tr>
+<tr class="odd">
+<td>Multica</td>
+<td>Daemon / Task / Adapter</td>
+<td>外部 Runtime 调度</td>
+<td>任务与执行状态</td>
+</tr>
+<tr class="even">
+<td>OpenHands</td>
+<td>Conversation / Workspace</td>
+<td>SDK + Server</td>
+<td>Conversation Event</td>
+</tr>
+<tr class="odd">
+<td>DeepSeek Harness</td>
+<td>Profile / Plugin / Session</td>
+<td>插件化 Runtime</td>
+<td>Session Log</td>
+</tr>
+<tr class="even">
+<td>Cursor</td>
+<td>Local / Cloud Agent</td>
+<td>本地与远程执行</td>
+<td>产品内部细节有限</td>
+</tr>
+<tr class="odd">
+<td>Qoder</td>
+<td>Task / Spec</td>
+<td>产品级工程流程</td>
+<td>产品内部细节有限</td>
+</tr>
+<tr class="even">
+<td>LangGraph</td>
+<td>State / Graph / Thread</td>
+<td>Graph Engine</td>
+<td>Checkpoint</td>
+</tr>
+<tr class="odd">
+<td>Managed Agents</td>
+<td>Harness / Session / Sandbox</td>
+<td>托管分布式</td>
+<td>Event Log</td>
+</tr>
+</tbody>
+</table>
+<h3 id="41-runtime-的五阶段演进模型">41. Runtime 的五阶段演进模型</h3>
+<ol type="1">
+<li><strong>Runtime 1.0 — Agent Loop</strong>：模型调用、工具执行、Observation 和循环。</li>
+<li><strong>Runtime 2.0 — Stateful Runtime</strong>：Session、Context、Event 和 Checkpoint。</li>
+<li><strong>Runtime 3.0 — Service Runtime</strong>：App Server、RPC、SDK 和事件订阅。</li>
+<li><strong>Runtime 4.0 — Distributed Runtime</strong>：Harness 与 Sandbox 解耦、远程执行和故障恢复。</li>
+<li><strong>Runtime 5.0 — Agent OS Runtime</strong>：统一身份、资源调度、执行迁移、持久化恢复和安全治理。</li>
+</ol>
+<p>这是分析模型，不是行业正式版本标准。</p>
+<hr />
+<span id="turn-5"></span><h2 id="第八部分跨-runtime-session-handoffcodex-到-claude-code">第八部分：跨 Runtime Session Handoff——Codex 到 Claude Code</h2>
+<h3 id="42-三种不同的切换">42. 三种不同的切换</h3>
+<p>“Harness 可以独立升级”不等于任意 Harness 可以直接无损接管同一个 Session。需要区分：</p>
+<table>
+<thead>
+<tr class="header">
+<th>类型</th>
+<th>示例</th>
+<th>难度</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Model Switching</td>
+<td>同一 Codex Runtime 更换模型</td>
+<td>较低</td>
+</tr>
+<tr class="even">
+<td>Harness Switching</td>
+<td>Codex → Claude Code</td>
+<td>高</td>
+</tr>
+<tr class="odd">
+<td>Runtime Migration</td>
+<td>本地 Runtime → 云端 Runtime</td>
+<td>中高</td>
+</tr>
+</tbody>
+</table>
+<p>模型切换仍可能受 Tokenizer、Tool Calling 格式、System Prompt、Context Compaction 和多模态能力差异影响。</p>
+<p>Harness 切换则涉及 Agent Loop、事件模型、工具格式、权限和上下文重建。Codex 的 Thread / Turn / Item 与 Claude Code 的 Session JSONL 并不是天然通用的 Session 格式。</p>
+<h3 id="43-目标场景同一-sessioncodex-完成上一轮claude-code-继续下一轮">43. 目标场景：同一 Session，Codex 完成上一轮，Claude Code 继续下一轮</h3>
+<p>理想体验：</p>
+<pre class="text"><code>Session S1
+  ├── Turn 1 → Codex
+  │     ├── 分析项目
+  │     ├── 修改代码
+  │     └── 执行测试
+  └── Turn 2 → Claude Code
+        ├── 读取之前的工作
+        ├── 理解已有修改
+        └── 继续开发</code></pre>
+<p>这里不是简单的模型切换，而是旧 Harness 停止、新 Harness 启动、读取统一 Session、重新构造 Context 并接管后续任务。</p>
+<h3 id="44-os-owned-session-架构">44. OS-owned Session 架构</h3>
+<p>建议 Agent OS 自己管理统一 Session，而不是让 Codex 或 Claude Code 独占 Session。</p>
+<p>核心组件：</p>
+<ul>
+<li><strong>Agent Session Manager</strong>：统一 Session 生命周期。</li>
+<li><strong>Canonical Session Store</strong>：保存统一事件格式、Task State、Artifacts 和 Context Snapshot。</li>
+<li><strong>Runtime Adapter</strong>：把统一事件和执行请求转换成各 Runtime 能理解的形式。</li>
+<li><strong>Native Session</strong>：保留 Codex Thread、Claude Code Session 等原生子会话。</li>
+<li><strong>Shared Workspace / Sandbox</strong>：保存真实文件状态、Git 分支和执行产物。</li>
+</ul>
+<p>示意事件：</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;session_id&quot;</span><span class="fu">:</span> <span class="st">&quot;session_001&quot;</span><span class="fu">,</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;task_id&quot;</span><span class="fu">:</span> <span class="st">&quot;task_001&quot;</span><span class="fu">,</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;active_runtime&quot;</span><span class="fu">:</span> <span class="st">&quot;claude_code&quot;</span><span class="fu">,</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;workspace&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;repository&quot;</span><span class="fu">:</span> <span class="st">&quot;project-x&quot;</span><span class="fu">,</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;branch&quot;</span><span class="fu">:</span> <span class="st">&quot;feature/agent-runtime&quot;</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;history&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;event_id&quot;</span><span class="fu">:</span> <span class="st">&quot;event_001&quot;</span><span class="fu">,</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;user.message&quot;</span><span class="fu">,</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;content&quot;</span><span class="fu">:</span> <span class="st">&quot;分析项目的 Runtime 架构&quot;</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;event_id&quot;</span><span class="fu">:</span> <span class="st">&quot;event_002&quot;</span><span class="fu">,</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;agent.action&quot;</span><span class="fu">,</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;runtime&quot;</span><span class="fu">:</span> <span class="st">&quot;codex&quot;</span><span class="fu">,</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;action&quot;</span><span class="fu">:</span> <span class="st">&quot;read_files&quot;</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;event_id&quot;</span><span class="fu">:</span> <span class="st">&quot;event_003&quot;</span><span class="fu">,</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;tool.result&quot;</span><span class="fu">,</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;status&quot;</span><span class="fu">:</span> <span class="st">&quot;success&quot;</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;event_id&quot;</span><span class="fu">:</span> <span class="st">&quot;event_004&quot;</span><span class="fu">,</span></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;agent.handoff&quot;</span><span class="fu">,</span></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;from&quot;</span><span class="fu">:</span> <span class="st">&quot;codex&quot;</span><span class="fu">,</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;to&quot;</span><span class="fu">:</span> <span class="st">&quot;claude_code&quot;</span></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>这是设计示意，不是已实现的标准 Schema。真实系统还需要定义事件版本、内容引用、工具参数、权限和执行结果。</p>
+<h3 id="45-handoff-的执行流程">45. Handoff 的执行流程</h3>
+<ol type="1">
+<li>在安全 Turn Boundary 停止旧 Runtime。</li>
+<li>确认旧进程树已停止，或隔离仍在运行的工作。</li>
+<li>持久化事件、产物和工作区状态。</li>
+<li>检查未完成 Tool Invocation 和外部副作用。</li>
+<li>根据统一事件模型生成 Context Package。</li>
+<li>启动新 Runtime，并提供工作区、权限和任务目标。</li>
+<li>新 Runtime 重建上下文并继续执行。</li>
+<li>记录 Handoff 事件，保留新旧 Runtime 的关联。</li>
+</ol>
+<p>如果旧 Runtime 正在执行 Shell 命令，不能简单把执行中的状态当作普通对话历史交给新 Runtime。必须确认命令状态、文件落盘、外部副作用和工作区锁。</p>
+<h3 id="46-无损切换的四个等级">46. “无损切换”的四个等级</h3>
+<table>
+<thead>
+<tr class="header">
+<th>等级</th>
+<th>能力</th>
+<th>可行性</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>L1</td>
+<td>保留用户对话历史</td>
+<td>高</td>
+</tr>
+<tr class="even">
+<td>L2</td>
+<td>保留任务状态、工作区和产物</td>
+<td>可以，通过 OS 统一管理</td>
+</tr>
+<tr class="odd">
+<td>L3</td>
+<td>保留工具调用历史、决策依据和恢复信息</td>
+<td>需要统一事件和状态标准</td>
+</tr>
+<tr class="even">
+<td>L4</td>
+<td>完全恢复原 Runtime 的内部推理状态</td>
+<td>通常不可行</td>
+</tr>
+</tbody>
+</table>
+<p>不同 Harness 有不同 System Prompt、Context Compaction、工具格式、规划状态和模型内部状态。KV Cache 和推理过程状态通常不能跨模型和推理服务直接迁移。</p>
+<p>因此合理目标不是复制所有内部状态，而是：</p>
+<p><strong>无损保留外部可观察状态，让新 Harness 从相同的业务事实继续工作。</strong></p>
+<p>这称为 Semantic Continuity（语义连续性）。</p>
+<h3 id="47-os-owned-session-还是-runtime-owned-session">47. OS-owned Session 还是 Runtime-owned Session</h3>
+<ul>
+<li><strong>Runtime-owned Session</strong>：每个 Runtime 管理自己的 Session，Agent OS 只维护索引、任务状态和切换记录。接入容易，但跨 Runtime 连续性弱。</li>
+<li><strong>OS-owned Session</strong>：Agent OS 自己维护统一事件模型、Session、Task State 和 Artifact Store。跨 Runtime 能力强，但需要实现事件转换和上下文重建。</li>
+<li><strong>混合模式</strong>：OS 管理主 Session，各 Runtime 保留原生子 Session。</li>
+</ul>
+<p>推荐混合模式：一个 OS-owned 主 Session，下面挂载 Codex Thread、Claude Code Session 等原生子 Session。这样既保留工具原生能力，又实现统一生命周期管理。</p>
+<hr />
+<span id="turn-6"></span><h2 id="第九部分最终技术判断与后续研究">第九部分：最终技术判断与后续研究</h2>
+<h3 id="48-agent-os-的八条架构原则">48. Agent OS 的八条架构原则</h3>
+<ol type="1">
+<li><strong>Agent 是逻辑执行主体，不等于 OS Process。</strong> Agent Identity 与物理执行进程解耦。</li>
+<li><strong>Task 是第一类系统对象。</strong> 每项工作都有目标、状态、预算和可验证终态。</li>
+<li><strong>Session 是持久化执行历史。</strong> 不等于模型上下文，也不依赖某个容器存活。</li>
+<li><strong>中央控制，局部自治。</strong> 全局管理策略和资源，局部管理具体执行。</li>
+<li><strong>事件驱动与持久化优先。</strong> 故障恢复不能依赖进程内存。</li>
+<li><strong>权限通过 Capability 授予。</strong> 子 Agent 只能继承或缩小权限。</li>
+<li><strong>单 Agent 优先，多 Agent 按需。</strong> 协作由任务价值驱动。</li>
+<li><strong>模型、Harness、Session、Sandbox 解耦。</strong> 保证底层实现可以独立演进。</li>
+</ol>
+<h3 id="49-从-coding-agent-到通用-agent-os">49. 从 Coding Agent 到通用 Agent OS</h3>
+<p>真正值得追求的，不只是实现一个更好的 Coding Agent，而是设计一个可以运行 Claude Code、Codex、Multica 甚至未来未知 Agent 的通用操作环境。</p>
+<p>通用 Agent OS 不一定需要自己实现所有 Agent Loop。更有扩展性的方向是统一管理 Task、Session、身份、能力和执行环境，通过 Runtime Adapter 接入不同 Harness，同时将统一事件和状态作为跨 Runtime 连续性的基础。</p>
+<h3 id="50-最值得继续研究的开放问题">50. 最值得继续研究的开放问题</h3>
+<ol type="1">
+<li>Agent OS 的核心内核究竟应该是什么：以 Task 为中心的任务操作系统、以 Session 为中心的状态管理系统，还是以 Agent Runtime 为中心的执行系统？</li>
+<li>传统 Process、Thread、Memory、Scheduler 哪些需要重新定义，哪些应该继续保留？</li>
+<li>Agent OS 的中央控制与局部自治边界应该如何划分？</li>
+<li>如何在模型概率性决策与系统确定性约束之间建立可靠边界？</li>
+<li>跨 Runtime 的事件、Context 和执行状态如何迁移？</li>
+<li>如何验证 Agent 交付的是正确结果，而不只是模型宣称完成？</li>
+<li>多 Agent 协作何时真正优于单 Agent？</li>
+<li>哪些 Agent 工作值得用户长期委托，哪些必须保留人工决策？</li>
+</ol>
+<h3 id="51-本次讨论的最终结论">51. 本次讨论的最终结论</h3>
+<ul>
+<li>Agent OS 大概率会先以现有操作系统之上的 Control Plane 和 Runtime 基础设施出现，而不是一个全新的内核。</li>
+<li>Agent Runtime 是 Agent OS 的技术起点，但不是终点。</li>
+<li>Agent OS 的核心价值在于统一身份、任务、Session、能力、执行环境、资源和治理。</li>
+<li>未来竞争不只是哪个 Agent 更聪明，而是谁能成为 Agent 世界可靠、开放、可治理的基础设施。</li>
+<li>最值得验证的工程路径，是先从 Coding Agent 的持久化执行、异构 Runtime 接入和跨 Runtime Handoff 开始。</li>
+</ul>
+<p><strong>当前最明确的架构倾向：以 Task 为顶层管理对象，以 Session/Event Log 为持久化事实基础，以 Runtime 为执行引擎；全局治理、局部自治，模型决策与系统约束分离。</strong></p>
+<hr />
+<h2 id="延伸阅读与源码入口">延伸阅读与源码入口</h2>
+<h4 id="agent-runtime">Agent Runtime</h4>
+<ul>
+<li><a href="https://code.claude.com/docs/en/how-claude-code-works">Claude Code：How Claude Code works</a></li>
+<li><a href="https://github.com/openai/codex">OpenAI Codex Repository</a></li>
+<li><a href="https://developers.openai.com/codex/app-server/">Codex App Server</a></li>
+<li><a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness</a></li>
+<li><a href="https://github.com/OpenHands/software-agent-sdk">OpenHands Software Agent SDK</a></li>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/persistence">LangGraph Persistence</a></li>
+</ul>
+<h4 id="agent-os-与基础设施">Agent OS 与基础设施</h4>
+<ul>
+<li><a href="https://platform.claude.com/docs/en/managed-agents/overview">Anthropic Managed Agents</a></li>
+<li><a href="https://kubernetes.io/docs/concepts/architecture/">Kubernetes Architecture</a></li>
+<li><a href="https://docs.temporal.io/">Temporal Documentation</a></li>
+<li><a href="https://spiffe.io/docs/latest/spiffe-about/overview/">SPIFFE Overview</a></li>
+</ul>
+<blockquote>
+<p>说明：本文中的七平面架构、三阶段演进、Runtime 五阶段和 Canonical Session Store 均为本次讨论形成的研究模型或设计建议，不是行业已统一的标准。各厂商的公开能力与内部实现应以其最新官方文档和公开源码为准。</p>
+</blockquote>
+<h2 id="notes">同场讨论的三篇短文</h2><ul><li><a href="/posts/agent-future.html">Agent 会成为软件的任务入口吗？</a></li><li><a href="/posts/agent-os-design.html">一个研发任务怎样交给分层自治的 Agent OS</a></li><li><a href="/posts/agent-runtime-handoff.html">从 Codex 交接给 Claude Code，需要保留什么？</a></li></ul></article></div></div></main>
+<footer class="footer"><div class="wrap"><a href="../index.html" class="footer-logo">ohMySite<span>.</span></a><span>icedblkamericano · Agent 工程笔记</span><a href="../about.html">关于本站</a></div></footer>
+</body>
+</html>

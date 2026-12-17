@@ -82,7 +82,15 @@ POSTS.update({'agent-future': {'title': 'Agent 会成为软件的任务入口吗
                            'date': '2026-12-07',
                            'summary': '从主流工具管理的执行对象出发，区分恢复会话、恢复工作流和跨工具接手。',
                            'site': 'agent-harness-anatomy-20261109',
-                           'cta': '阅读站内 Harness 拆解'}})
+                           'cta': '阅读站内 Harness 拆解'},
+ 'ohmyworkpanel-rsi-efficiency': {'title': 'Agent 运行完成率 90%，为什么实际交付率只有 85%？',
+                                  'series': 'Agent 系统效能',
+                                  'group': 'systems',
+                                  'label': 'Agent 系统',
+                                  'date': '2026-12-17',
+                                  'summary': '基于 ohMyWorkPanel PR #25 的协作复核与验收记录，拆解有效产出、独立验收、最终交付，并试算串并行派工效率。',
+                                  'site': 'ohmyworkpanel-design-1105',
+                                  'cta': '查看 ohMyWorkPanel 项目设计'}})
 
 NAV = [
     ("home", "文章", "index.html"),
